@@ -44,16 +44,26 @@ const projets = defineCollection({
           }),
         )
         .default([]),
+      /**
+       * Productions associées (images) : listées en fin de page, numérotées,
+       * et reprises dans le tableau de synthèse (champ `titre`).
+       */
       galerie: z
         .array(
           z.object({
             src: image(),
+            /** Intitulé court, repris dans le tableau de synthèse */
+            titre: z.string(),
             legende: z.string(),
             /** Capture, Schéma, Diagramme, Interface, Code… */
             type: z.string().optional(),
           }),
         )
         .default([]),
+      /** Autres documents à citer dans le tableau de synthèse (CDC, documentation…) */
+      documents: z.array(z.string()).default([]),
+      /** Période au format du tableau de synthèse : « du JJ/MM/AA au JJ/MM/AA » */
+      periode: z.string().optional(),
       liens: z.array(z.object({ label: z.string(), url: z.string() })).default([]),
       /** Points clés affichés en haut de page (facultatif) */
       pointsCles: z.array(z.string()).default([]),
@@ -91,7 +101,20 @@ const stages = defineCollection({
       missions: z.array(z.string()).default([]),
       problematiques: z.array(z.string()).default([]),
       galerie: z
-        .array(z.object({ src: image(), legende: z.string(), type: z.string().optional() }))
+        .array(z.object({ src: image(), titre: z.string().optional(), legende: z.string(), type: z.string().optional() }))
+        .default([]),
+      /** Déroulement du stage semaine par semaine (d'après les comptes rendus d'activité) */
+      semaines: z
+        .array(
+          z.object({
+            numero: z.number(),
+            dates: z.string(),
+            titre: z.string(),
+            resume: z.string(),
+            /** identifiant d'un projet (réalisation) lié à cette semaine */
+            realisation: z.string().optional(),
+          }),
+        )
         .default([]),
       liens: z.array(z.object({ label: z.string(), url: z.string() })).default([]),
       bilan: z.string().optional(),

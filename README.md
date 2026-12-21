@@ -85,9 +85,32 @@ Tous les champs facultatifs (couverture, galerie, compétences, liens, bilan…)
 
 Les codes de compétences possibles sont `B1.1` à `B1.6` et `B2.1` à `B2.3` (voir `src/data/competences.ts`). Le **tableau de synthèse** de la page d'accueil se met à jour tout seul.
 
-## Tableau de synthèse officiel
+## Tableau de synthèse officiel (.xlsx)
 
-Le tableau de la page d'accueil est généré automatiquement à partir des projets (il sert de support visuel à l'oral). Le **tableau officiel** (modèle .xlsx de la circulaire nationale, à apporter à l'épreuve E5) se publie à part : déposez-le, rempli, dans `static/documents/tableau-de-synthese.xlsx`. Le bouton « Tableau de synthèse officiel (.xlsx) » s'active automatiquement au prochain déploiement.
+Le tableau de synthèse de l'épreuve E5 est **généré automatiquement** à partir du contenu du site, par le script `scripts/tableau_synthese.py` :
+
+- une ligne par réalisation (formation, stage de 1re année, stage de 2e année) ;
+- la période (champ `periode`, au format « du JJ/MM/AA au JJ/MM/AA ») ;
+- les productions : les images de `galerie` numérotées **P1, P2…** exactement comme dans la section « Productions associées » des pages, puis les `documents` ;
+- une croix pour chaque compétence du bloc 1 présente dans `competences`.
+
+Le modèle officiel est `scripts/modele-tableau-synthese.xlsx`. Le résultat, `static/documents/tableau-de-synthese.xlsx`, est téléchargeable depuis le site. Il est régénéré à chaque déploiement ; pour le produire en local : `npm run tableau` (nécessite `pip install openpyxl pyyaml`).
+
+## Écrire le récit d'un projet
+
+Le texte d'un projet se lit comme un exposé : les images s'insèrent au fil du texte et les problèmes rencontrés sont mis en évidence.
+
+```markdown
+![Texte alternatif](./images/capture.png "Légende affichée sous l'image")
+
+> [!PROBLEME] Titre court du problème
+> Ce qui s'est passé.
+
+> [!SOLUTION]
+> Comment je l'ai résolu.
+```
+
+Autres encadrés disponibles : `[!RESULTAT]` et `[!INFO]`. Le nombre de problèmes résolus s'affiche automatiquement en haut de la page.
 
 ## Ajouter un stage
 

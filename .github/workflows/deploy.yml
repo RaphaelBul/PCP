@@ -26,6 +26,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Tableau de synthèse (.xlsx) généré depuis le contenu du site
+        run: |
+          pip install --quiet openpyxl pyyaml
+          python3 scripts/tableau_synthese.py
       - name: Build
         run: npm run build
         env:

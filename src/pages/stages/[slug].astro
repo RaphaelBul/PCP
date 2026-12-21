@@ -115,6 +115,39 @@ const competences = [...comp.entries()].sort(([a], [b]) => a.localeCompare(b));
     </div>
 
     {
+      d.semaines.length > 0 && (
+        <section class="block">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow" style="color: var(--stage)">D'après mes comptes rendus d'activité</p>
+              <h2>Déroulement semaine par semaine</h2>
+            </div>
+          </div>
+          <ol class="weeks">
+            {d.semaines.map((w) => {
+              const rp = realisations.find((p) => p.id === w.realisation);
+              return (
+                <li>
+                  <span class="w-num">S{w.numero}</span>
+                  <div class="w-card">
+                    <span class="w-dates" set:html={ph(w.dates)} />
+                    <h3 set:html={ph(w.titre)} />
+                    <p set:html={ph(w.resume)} />
+                    {rp && (
+                      <a href={url(`/projets/${rp.id}/`)} class="w-link">
+                        <Icon name="arrowRight" size={14} /> <span set:html={ph(rp.data.titre)} />
+                      </a>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      )
+    }
+
+    {
       realisations.length > 0 && (
         <section class="block">
           <div class="section-head">
@@ -385,6 +418,64 @@ const competences = [...comp.entries()].sort(([a], [b]) => a.localeCompare(b));
   }
   .back {
     margin-top: 3.5rem;
+  }
+  .weeks {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: 1rem;
+  }
+  .weeks li {
+    display: flex;
+    gap: 0.9rem;
+    align-items: flex-start;
+  }
+  .w-num {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--stage);
+    color: #fff;
+    font: 700 0.9rem/1 var(--mono);
+  }
+  .w-card {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 0.9rem 1.1rem;
+    height: 100%;
+  }
+  .w-dates {
+    font: 500 0.75rem/1 var(--mono);
+    color: var(--stage);
+  }
+  .w-card h3 {
+    font-size: 1rem;
+    margin: 0.4rem 0 0.35rem;
+  }
+  .w-card p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .w-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.6rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--stage);
+    text-decoration: none;
+  }
+  .w-link:hover {
+    text-decoration: underline;
   }
   @media (max-width: 980px) {
     .hero-grid,

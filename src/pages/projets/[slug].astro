@@ -44,10 +44,11 @@ const section = isStage ? '/stages/' : anneeUrl(d.annee);
 const toc = [
   ...headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.slug, text: h.text })),
   ...(d.technologies.length ? [{ slug: 'technologies', text: 'Technologies et outils' }] : []),
-  ...(d.galerie.length ? [{ slug: 'illustrations', text: 'Illustrations' }] : []),
   ...(d.competences.length ? [{ slug: 'competences', text: 'Compétences mobilisées' }] : []),
   ...(d.bilan ? [{ slug: 'bilan', text: 'Bilan personnel' }] : []),
+  ...(d.galerie.length || d.documents.length ? [{ slug: 'productions', text: 'Productions associées' }] : []),
 ];
+const nbProblemes = (projet.body?.match(/\[!PROBL[EÈ]ME\]/gi) ?? []).length;
 
 // Technologies groupées par catégorie
 const techGroups = Object.entries(
@@ -105,6 +106,18 @@ const liens = d.liens;
                 <dt><Icon name="users" size={16} /> Type</dt>
                 <dd set:html={ph(d.type)} />
               </div>
+              {
+                nbProblemes > 0 && (
+                  <div>
+                    <dt>
+                      <Icon name="flag" size={16} /> Problèmes résolus
+                    </dt>
+                    <dd>
+                      <a href="#probleme-1">{nbProblemes} encadré{nbProblemes > 1 ? 's' : ''} dans le récit</a>
+                    </dd>
+                  </div>
+                )
+              }
               {
                 stage && (
                   <div>
@@ -205,18 +218,6 @@ const liens = d.liens;
         }
 
         {
-          d.galerie.length > 0 && (
-            <section id="illustrations" class="block">
-              <h2 class="block-title">Illustrations</h2>
-              <p class="hint">
-                <Icon name="zoom" size={15} /> Cliquez sur une image pour l'agrandir. Flèches ← → pour naviguer.
-              </p>
-              <Gallery items={d.galerie} group={projet.id} />
-            </section>
-          )
-        }
-
-        {
           d.competences.length > 0 && (
             <section id="competences" class="block">
               <h2 class="block-title">Compétences mobilisées</h2>
@@ -234,6 +235,29 @@ const liens = d.liens;
                 <Icon name="sparkles" size={22} />
                 <p set:html={ph(d.bilan)} />
               </div>
+            </section>
+          )
+        }
+
+        {
+          (d.galerie.length > 0 || d.documents.length > 0) && (
+            <section id="productions" class="block">
+              <h2 class="block-title">Productions associées</h2>
+              <p class="hint">
+                <Icon name="zoom" size={15} /> Productions reprises dans le tableau de synthèse. Cliquez sur une image pour
+                l'agrandir.
+              </p>
+              {d.galerie.length > 0 && <Gallery items={d.galerie} group={projet.id} numbered />}
+              {d.documents.length > 0 && (
+                <ul class="docs">
+                  {d.documents.map((doc) => (
+                    <li>
+                      <Icon name="link" size={15} />
+                      <span set:html={ph(doc)} />
+                    </li>
+                  ))}
+                </ul>
+              )}
             </section>
           )
         }
@@ -507,6 +531,25 @@ const liens = d.liens;
   .bilan p {
     margin: 0;
     font-size: 1.02rem;
+  }
+  .docs {
+    list-style: none;
+    padding: 0;
+    margin: 1.25rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .docs li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.8rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: 10px;
+    font-size: 0.88rem;
+    color: var(--ink);
+    background: var(--surface);
   }
   .links {
     list-style: none;

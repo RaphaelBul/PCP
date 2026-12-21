@@ -4,7 +4,7 @@
  * (Les liens Markdown [texte](url) ne sont pas concernés.)
  */
 const SKIP = new Set(['code', 'pre', 'script', 'style', 'mark']);
-const RE = /\[[^\]\n]+\]/g;
+const RE = /\[(?!!)[^\]\n]+\]/g;
 
 function transform(node) {
   if (!node.children) return;

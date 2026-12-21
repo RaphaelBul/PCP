@@ -6,6 +6,7 @@ cadre: formation
 type: En binôme — avec Noa Perez
 categorie: API REST
 date: Déc. 2026 – févr. 2027
+periode: du 03/12/26 au 12/02/27
 ordre: 2
 aCompleter: true
 couverture: ./images/diagramme-classes-v2.png
@@ -40,23 +41,34 @@ competences:
     detail: Rétro-conception de la base de données existante (schéma relationnel puis diagramme de classes), création des entités Doctrine, génération du schéma et import du jeu de données SQL.
 galerie:
   - src: ./images/schema-client-api.png
-    legende: Architecture cible — application cliente Android et API REST qui échangent du JSON (cahier des charges)
+    titre: Schéma application cliente / API REST
+    legende: Architecture cible du cahier des charges (application Android et API REST qui échangent du JSON).
     type: Schéma
   - src: ./images/diagramme-classes-v1.png
-    legende: Diagramme de classes version 1, obtenu par rétro-conception de la base existante
+    titre: Diagramme de classes V1
+    legende: Obtenu par rétro-conception de la base existante.
     type: Diagramme
   - src: ./images/diagramme-classes-v2.png
-    legende: Diagramme de classes version 2, adapté à la fiche de validation de stage
+    titre: Diagramme de classes V2
+    legende: Adapté à la fiche de validation de stage.
     type: Diagramme
   - src: ./images/get-organisation-id.png
-    legende: "Réponse de GET /organisations/5 : une organisation et sa catégorie au format JSON"
+    titre: Réponse GET /organisations/{id}
+    legende: Une organisation et sa catégorie au format JSON.
     type: Résultat
   - src: ./images/tests-talend.png
-    legende: Requêtes de test sous Talend API Tester avec variables d'environnement (9 assertions sur 9)
+    titre: Tests Talend API Tester
+    legende: Requêtes avec variables d'environnement (9 assertions sur 9).
     type: Test
   - src: ./images/api-serveur-linux.png
-    legende: API déployée sur le serveur de recette Linux et accessible sous /ap32
+    titre: API déployée sous Linux
+    legende: L'API accessible sur le serveur de recette, sous /ap32.
     type: Capture
+documents:
+  - Cahier des charges
+  - Fiche de registre RGPD du traitement « Gestion des stages » (mise à jour)
+  - Export des requêtes Talend (testTalend.json)
+  - Sources (dépôt GitLab ap32-stages-apirest)
 bilan: "[Bilan personnel — par exemple : première API REST complète, importance d'un modèle de données propre (l'erreur des relations ManyToMany), découverte du déploiement sur un vrai serveur Linux.]"
 ---
 
@@ -64,39 +76,84 @@ bilan: "[Bilan personnel — par exemple : première API REST complète, importa
 
 La section STS SIO conserve une base de données des **stages** : les organisations qui ont accueilli des stagiaires, leurs contacts et les stages réalisés. Elle sert aux étudiants pour trouver un stage, et aux professeurs pour trouver des professionnels pour les jurys d'examen. Elle est aujourd'hui utilisée par l'application web HistoStages.
 
-Les professeurs ont exprimé deux besoins :
+Les professeurs ont exprimé deux besoins : **faire évoluer la base** pour que les étudiants saisissent eux-mêmes leur fiche de validation de stage, et **créer une API REST** pour permettre d'autres applications clientes, en commençant par une application Android développée dans l'AP suivant.
 
-- **faire évoluer la base de données** pour que les étudiants saisissent eux-mêmes les informations de leur **fiche de validation de stage** ;
-- **créer une API REST** sur les stages, pour permettre d'autres applications clientes, en commençant par une application mobile Android développée dans l'AP suivant.
+![Schéma application cliente / API REST](./images/schema-client-api.png "L'application Android interroge l'API REST, qui répond en JSON.")
 
 Je réalise ce troisième atelier de professionnalisation (**AP32**) en binôme avec **Noa Perez**. Je m'occupe de la ressource **Organisations**, Noa de la ressource **Stages**.
 
 ## Objectifs
 
-- Rétro-concevoir la base de données existante (version 1), puis concevoir la **version 2** en respectant l'intégrité des données (entité, domaine, référentielle) et les bonnes pratiques fournies.
-- Mettre à jour la **fiche de registre RGPD** du traitement « Gestion des stages » : recensement des données personnelles, durées de conservation, sort des données en fin de conservation, mesures de sécurité.
-- Développer une **API REST** en Symfony qui renvoie du JSON, sur trois ressources : organisations, stages et contacts (opérations CRUD).
-- Tester l'API avec **Talend API Tester**, puis la **déployer** sur un serveur de recette Linux.
+- Rétro-concevoir la base existante (version 1), puis concevoir la **version 2** en respectant l'intégrité des données.
+- Mettre à jour la **fiche de registre RGPD** du traitement « Gestion des stages ».
+- Développer une **API REST** en Symfony, qui renvoie du JSON, sur les organisations, les stages et les contacts.
+- Tester l'API, puis la **déployer** sur un serveur de recette Linux.
 
-## Déroulement et réalisation
+## Réalisation
 
-1. **Analyse de l'existant** (lot 1) : schéma relationnel de la version 1, puis **diagramme de classes** dessiné sous draw.io.
-2. **Conception de la version 2** : nouveau diagramme de classes construit à partir de la fiche de validation de stage. Certaines tables devenues inutiles ont été supprimées, par exemple celle des départements, qui se déduit du code postal.
-3. **Audit RGPD** : mise à jour de la fiche de registre du traitement.
-4. **Entités Symfony** : répartition des entités dans le binôme, création avec Doctrine, génération du schéma puis vérification de l'import du jeu de données SQL.
-5. **Sprint 1, consultation** : contrôleur `OrganisationController` avec `GET /organisations` et `GET /organisations/{id}`. L'identifiant est contrôlé par une expression régulière et l'API renvoie une erreur 400 ou 404 selon le cas. Les requêtes de test Talend utilisent des variables d'environnement.
-6. **Déploiement** : copie de la machine virtuelle modèle sous vSphere, vérification d'Apache, PHP, Composer et MariaDB, création de l'utilisateur de la base, clonage du dépôt, configuration de `.env.local`, création de la base, puis configuration d'Apache pour publier l'API sous `/ap32`.
-7. **Sprint 2, création et modification** (en cours) : `POST /organisation`, qui contrôle chaque champ (code postal, téléphone, e-mail, URL…) et renvoie `201 Created` avec le lien vers la nouvelle ressource.
+### 1. Comprendre la base existante
 
-## Difficultés rencontrées
+À partir des scripts SQL fournis, nous avons obtenu le schéma relationnel, puis j'ai dessiné le **diagramme de classes** de la version 1 sous draw.io.
 
-- **Import du jeu de données** : des types différents entre le script SQL et les entités (dates, identifiants, colonnes manquantes). Le diagramme V2 a été ajusté en conséquence.
-- **Timeout sur la consultation des organisations** : les entités contenaient de nombreuses relations **ManyToMany** inutiles, qui faisaient boucler la sérialisation. J'ai refondu toutes les entités pour ne garder que les relations nécessaires.
-- **API inaccessible après la configuration d'Apache** : une fois l'arborescence du projet masquée derrière `/ap32`, il fallait appeler `/ap32/index.php/organisations`.
-- **Doublons à la création** : le `POST` accepte encore une organisation déjà présente. C'est le prochain point à traiter.
+![Diagramme de classes V1](./images/diagramme-classes-v1.png "La base d'origine, obtenue par rétro-conception.")
+
+### 2. Concevoir la version 2
+
+En nous appuyant sur la **fiche de validation de stage**, nous avons conçu la version 2. Certaines tables sont devenues inutiles : celle des départements, par exemple, puisque le département se déduit du code postal. D'autres ont été ajoutées pour les compétences et les blocs du référentiel.
+
+![Diagramme de classes V2](./images/diagramme-classes-v2.png "La version 2, adaptée à la fiche de validation de stage.")
+
+J'ai aussi réalisé l'**audit RGPD** : mise à jour de la fiche de registre du traitement, avec le recensement des données personnelles, leur durée de conservation et les mesures de sécurité.
+
+### 3. Créer les entités Symfony
+
+Chacun a créé ses entités avec Doctrine, puis nous avons vérifié que le schéma se générait et que le jeu de données SQL fourni s'importait correctement.
+
+> [!PROBLEME] Le jeu de données ne s'importait pas
+> Le script SQL fourni et nos entités ne concordaient pas : des types différents (une date vue comme un entier), des identifiants nommés autrement, des colonnes manquantes.
+
+> [!SOLUTION]
+> Nous avons comparé le script et les entités table par table, corrigé les types et les noms, puis ajusté le diagramme V2 en conséquence.
+
+### 4. Consulter les organisations (sprint 1)
+
+J'ai développé le contrôleur `OrganisationController` avec deux routes : `GET /organisations` pour toutes les organisations et `GET /organisations/{id}` pour une seule.
+
+> [!PROBLEME] La consultation tombait en timeout
+> Ma première requête `GET /organisations` ne répondait jamais. En cherchant, j'ai vu que nos entités contenaient de nombreuses relations **ManyToMany** inutiles : en transformant les objets en JSON, Symfony suivait ces relations en boucle.
+
+> [!SOLUTION]
+> J'ai refondu **toutes les entités** pour ne garder que les relations nécessaires, puis j'ai fusionné cette correction pour que Noa travaille aussi sur une base saine.
+
+Pour `GET /organisations/{id}`, l'identifiant est d'abord vérifié par une **expression régulière** (chiffres uniquement), puis l'API vérifie que l'organisation existe. Elle renvoie une erreur **400** ou **404** selon le cas.
+
+![Réponse de GET /organisations/5](./images/get-organisation-id.png "L'organisation demandée et sa catégorie, au format JSON.")
+
+Toutes les requêtes ont ensuite été enregistrées dans **Talend API Tester**, avec des variables d'environnement pour passer facilement du poste de développement au serveur :
+
+![Tests sous Talend API Tester](./images/tests-talend.png "Les requêtes de test des organisations : 9 assertions sur 9 validées.")
+
+### 5. Déployer l'API sur un serveur Linux
+
+J'ai copié la machine virtuelle modèle sous vSphere, vérifié Apache, PHP 8.3, Composer et MariaDB, créé l'utilisateur de la base, cloné le dépôt, configuré `.env.local`, puis créé la base. J'ai enfin configuré Apache pour publier l'API sous `/ap32`, sans exposer l'arborescence du projet.
+
+> [!PROBLEME] Plus aucune requête ne fonctionnait après la configuration d'Apache
+> Une fois l'API publiée sous `/ap32`, toutes les requêtes échouaient.
+
+> [!SOLUTION]
+> Le contrôleur frontal de Symfony doit apparaître dans l'URL : il fallait appeler `/ap32/index.php/organisations`. Avec cette adresse, tout fonctionne, et l'arborescence du projet n'est plus accessible depuis le navigateur.
+
+![API déployée sur le serveur Linux](./images/api-serveur-linux.png "L'API répond depuis le serveur de recette.")
+
+### 6. Créer une organisation (sprint 2, en cours)
+
+La route `POST /organisation` contrôle chaque champ reçu (code postal à 5 chiffres, téléphone, e-mail, URL…) et renvoie `201 Created` avec le lien vers la nouvelle ressource.
+
+> [!INFO] Prochaine étape
+> Le `POST` accepte encore une organisation déjà présente : il reste à détecter les doublons, puis à développer la modification et la suppression.
 
 ## Résultat final
 
-La base de données version 2 est conçue et générée à partir des entités Symfony. Côté API, la consultation des organisations (toutes ou par identifiant) fonctionne en local comme sur le serveur Linux, et la création d'une organisation est opérationnelle avec contrôle des données. Les tests Talend passent (9 assertions sur 9).
+La base de données version 2 est conçue et générée à partir des entités Symfony. Côté API, la consultation des organisations (toutes ou par identifiant) fonctionne en local comme sur le serveur Linux, et la création d'une organisation est opérationnelle avec contrôle des données.
 
 [Projet en cours jusqu'en février 2027 : compléter avec la modification et la suppression des ressources, la ressource Contacts et le bilan final.]

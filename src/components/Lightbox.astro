@@ -42,6 +42,18 @@ import Icon from './Icon.astro';
     next.hidden = !multi;
   }
 
+  // Les images du texte (figures Markdown) sont aussi agrandissables : on leur crée un lien.
+  document.querySelectorAll<HTMLImageElement>('.prose .md-figure img').forEach((img) => {
+    const a = document.createElement('a');
+    a.href = img.currentSrc || img.src;
+    a.dataset.lightbox = 'recit';
+    a.dataset.alt = img.alt;
+    a.dataset.caption = img.closest('figure')?.querySelector('figcaption')?.textContent ?? img.alt;
+    a.setAttribute('aria-label', `Agrandir : ${img.alt}`);
+    img.replaceWith(a);
+    a.appendChild(img);
+  });
+
   document.addEventListener('click', (e) => {
     const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-lightbox]');
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;

@@ -28,7 +28,7 @@ const escape = (s: string) =>
  */
 export function ph(text: string | undefined | null): string {
   if (!text) return '';
-  return escape(text).replace(/\[([^\]]+)\]/g, '<mark class="ph" title="À compléter">[$1]</mark>');
+  return escape(text).replace(/\[(?!!)([^\]]+)\]/g, '<mark class="ph" title="À compléter">[$1]</mark>');
 }
 
 export const hasPlaceholder = (text?: string | null) => !!text && /\[[^\]]+\]/.test(text);

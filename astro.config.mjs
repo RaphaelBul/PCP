@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import rehypePlaceholders from './plugins/rehype-placeholders.mjs';
+import rehypeRecit from './plugins/rehype-recit.mjs';
 
 /**
  * Configuration pensée pour GitHub Pages.
@@ -30,7 +31,7 @@ export default defineConfig({
     responsiveStyles: false,
   },
   markdown: {
-    rehypePlugins: [rehypePlaceholders],
+    rehypePlugins: [rehypeRecit, rehypePlaceholders],
   },
   devToolbar: { enabled: false },
 });
