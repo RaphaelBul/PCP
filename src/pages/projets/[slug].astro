@@ -3,7 +3,7 @@ import { render } from 'astro:content';
 import { getEntry } from 'astro:content';
 import { getImage } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Cover from '../../components/Cover.astro';
+import LogoCover from '../../components/LogoCover.astro';
 import TechBadge from '../../components/TechBadge.astro';
 import Gallery from '../../components/Gallery.astro';
 import CompetenceList from '../../components/CompetenceList.astro';
@@ -46,7 +46,7 @@ const toc = [
   ...(d.technologies.length ? [{ slug: 'technologies', text: 'Technologies et outils' }] : []),
   ...(d.competences.length ? [{ slug: 'competences', text: 'Compétences mobilisées' }] : []),
   ...(d.bilan ? [{ slug: 'bilan', text: 'Bilan personnel' }] : []),
-  ...(d.galerie.length || d.documents.length ? [{ slug: 'productions', text: 'Productions associées' }] : []),
+  ...(d.galerie.length ? [{ slug: 'productions', text: 'Productions associées' }] : []),
 ];
 const nbProblemes = (projet.body?.match(/\[!PROBL[EÈ]ME\]/gi) ?? []).length;
 
@@ -59,7 +59,8 @@ const techGroups = Object.entries(
   }, {}),
 );
 
-const og = d.couverture ? (await getImage({ src: d.couverture, width: 1200, format: 'png' })).src : undefined;
+const firstImg = d.galerie.find((g) => g.src)?.src;
+const og = firstImg ? (await getImage({ src: firstImg, width: 1200, format: 'png' })).src : undefined;
 const liens = d.liens;
 ---
 
@@ -133,16 +134,7 @@ const liens = d.liens;
             </dl>
           </div>
           <div class="hero-visual reveal reveal-2">
-            <Cover
-              src={d.couverture}
-              alt={d.couvertureAlt}
-              title={d.titre}
-              label={projet.id}
-              technologies={d.technologies}
-              variant="hero"
-              tone={isStage ? 'stage' : 'accent'}
-              eager
-            />
+            <LogoCover logos={d.logos.length ? d.logos : d.technologies} variant="hero" />
           </div>
         </div>
 
@@ -240,24 +232,14 @@ const liens = d.liens;
         }
 
         {
-          (d.galerie.length > 0 || d.documents.length > 0) && (
+          d.galerie.length > 0 && (
             <section id="productions" class="block">
               <h2 class="block-title">Productions associées</h2>
               <p class="hint">
                 <Icon name="zoom" size={15} /> Productions reprises dans le tableau de synthèse. Cliquez sur une image pour
                 l'agrandir.
               </p>
-              {d.galerie.length > 0 && <Gallery items={d.galerie} group={projet.id} numbered />}
-              {d.documents.length > 0 && (
-                <ul class="docs">
-                  {d.documents.map((doc) => (
-                    <li>
-                      <Icon name="link" size={15} />
-                      <span set:html={ph(doc)} />
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <Gallery items={d.galerie} group={projet.id} numbered />
             </section>
           )
         }

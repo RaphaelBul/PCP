@@ -9,6 +9,8 @@ duree: 6 semaines (4 jours + 5 semaines)
 tuteur: Aurélien Lemaire
 ordre: 2
 aCompleter: true
+logos:
+  - Etayage
 missions:
   - "[Missions du stage — en cours]"
 bilan: "[Bilan du stage de 2e année]"

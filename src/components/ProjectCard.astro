@@ -1,5 +1,5 @@
 ---
-import Cover from './Cover.astro';
+import LogoCover from './LogoCover.astro';
 import TechBadge from './TechBadge.astro';
 import Icon from './Icon.astro';
 import { url, ph, type Projet } from '../lib/utils';
@@ -18,14 +18,7 @@ const isStage = d.cadre === 'stage';
 
 <article class:list={['pcard', { todo: d.aCompleter }]}>
   <a href={url(`/projets/${projet.id}/`)} class="cover-link" tabindex="-1" aria-hidden="true">
-    <Cover
-      src={d.couverture}
-      alt={d.couvertureAlt}
-      title={d.titre}
-      label={projet.id}
-      technologies={d.technologies}
-      tone={isStage ? 'stage' : 'accent'}
-    />
+    <LogoCover logos={d.logos.length ? d.logos : d.technologies} />
   </a>
   <div class="body">
     <div class="meta">

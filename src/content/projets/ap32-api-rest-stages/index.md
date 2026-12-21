@@ -9,8 +9,10 @@ date: Déc. 2026 – févr. 2027
 periode: du 03/12/26 au 12/02/27
 ordre: 2
 aCompleter: true
-couverture: ./images/diagramme-classes-v2.png
-couvertureAlt: Diagramme de classes version 2 de la base de données des stages
+logos:
+  - Symfony
+  - PHP
+  - MariaDB
 technologies:
   - PHP
   - Symfony
@@ -52,6 +54,10 @@ galerie:
     titre: Diagramme de classes V2
     legende: Adapté à la fiche de validation de stage.
     type: Diagramme
+  - src: ./images/fiche-registre-rgpd.png
+    titre: Fiche de registre RGPD
+    legende: Données personnelles, durées de conservation et mesures de sécurité mises à jour lors de l'audit.
+    type: Document
   - src: ./images/get-organisation-id.png
     titre: Réponse GET /organisations/{id}
     legende: Une organisation et sa catégorie au format JSON.
@@ -64,11 +70,6 @@ galerie:
     titre: API déployée sous Linux
     legende: L'API accessible sur le serveur de recette, sous /ap32.
     type: Capture
-documents:
-  - Cahier des charges
-  - Fiche de registre RGPD du traitement « Gestion des stages » (mise à jour)
-  - Export des requêtes Talend (testTalend.json)
-  - Sources (dépôt GitLab ap32-stages-apirest)
 bilan: "[Bilan personnel — par exemple : première API REST complète, importance d'un modèle de données propre (l'erreur des relations ManyToMany), découverte du déploiement sur un vrai serveur Linux.]"
 ---
 
@@ -103,7 +104,9 @@ En nous appuyant sur la **fiche de validation de stage**, nous avons conçu la v
 
 ![Diagramme de classes V2](./images/diagramme-classes-v2.png "La version 2, adaptée à la fiche de validation de stage.")
 
-J'ai aussi réalisé l'**audit RGPD** : mise à jour de la fiche de registre du traitement, avec le recensement des données personnelles, leur durée de conservation et les mesures de sécurité.
+J'ai aussi réalisé l'**audit RGPD** : mise à jour de la fiche de registre du traitement, avec le recensement des données personnelles, leur durée de conservation et les mesures de sécurité. J'ai notamment remplacé une durée de conservation « illimitée », non conforme, par une durée de 3 ans.
+
+![Fiche de registre RGPD](./images/fiche-registre-rgpd.png "Extrait de la fiche de registre mise à jour : données concernées, durées de conservation, destinataires et mesures de sécurité.")
 
 ### 3. Créer les entités Symfony
 

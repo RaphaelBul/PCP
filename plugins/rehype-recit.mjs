@@ -11,15 +11,16 @@
  *      > [!SOLUTION]
  *      > Ce qui a été fait…
  *
- *    Marqueurs disponibles : PROBLEME, SOLUTION, RESULTAT, INFO.
+ *    Marqueurs disponibles : PROBLEME, SOLUTION, RESULTAT, INFO, IMAGE (emplacement d'une image à ajouter).
  */
 const LABELS = {
   PROBLEME: 'Problème rencontré',
   SOLUTION: 'Solution apportée',
   RESULTAT: 'Résultat',
   INFO: 'À retenir',
+  IMAGE: 'Image à ajouter',
 };
-const MARK = /^\s*\[!(PROBLEME|PROBLÈME|SOLUTION|RESULTAT|RÉSULTAT|INFO)\][ \t]*/i;
+const MARK = /^\s*\[!(PROBLEME|PROBLÈME|SOLUTION|RESULTAT|RÉSULTAT|INFO|IMAGE)\][ \t]*/i;
 
 const isWs = (n) => n.type === 'text' && !n.value.trim();
 const text = (value) => ({ type: 'text', value });

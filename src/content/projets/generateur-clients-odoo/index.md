@@ -8,8 +8,9 @@ categorie: Script / outil
 date: 2nd semestre de 1re année
 periode: "[du JJ/MM/26 au JJ/MM/26]"
 ordre: 1
-couverture: ./images/genereclientodootest.png
-couvertureAlt: Menu interactif du générateur de clients dans le terminal
+logos:
+  - Odoo
+  - Python
 technologies:
   - Python
   - CSV
@@ -57,18 +58,24 @@ galerie:
     titre: Méthode gen_tel_mobile
     legende: Numéro mobile commençant par 06 ou 07.
     type: Code
-documents:
-  - Cahier des charges
-  - Documentation personnelle
-  - Maquette du site
-  - Cahier de tests
-  - Sources
+  - titre: Cahier des charges
+    legende: "[Capture du cahier des charges de l'AP2-1]"
+    type: Document
+  - titre: Documentation personnelle
+    legende: "[Capture de la documentation utilisateur du générateur]"
+    type: Document
+  - titre: Cahier de tests
+    legende: "[Capture du cahier de tests]"
+    type: Document
 bilan: "[Bilan personnel — par exemple : manipulation de classes Python, génération de données réalistes, importance de documenter et de faciliter le déploiement d'un outil pour ses utilisateurs.]"
 ---
 
 ## Contexte
 
 Le lycée utilise le **PGI Odoo** dans les cours des sections **STMG** et des **BTS tertiaires**. Pour que les élèves puissent s'exercer, les enseignants ont besoin de bases clients réalistes. Utiliser de vraies données personnelles est exclu par le **RGPD**. Il fallait donc un outil qui produise à la demande des clients **entièrement fictifs** mais crédibles, directement importables dans Odoo.
+
+> [!IMAGE] Cahier des charges
+> Capture du cahier des charges de l'AP2-1.
 
 Cet atelier de professionnalisation (AP2-1) a été réalisé en binôme avec **Romain Chatellier** (option SISR), qui gérait la partie réseau. Je me suis chargé de la **partie développement**.
 
@@ -113,6 +120,9 @@ J'ai complété la classe `GenerateurDonneesPerso` avec les méthodes propres au
 > [!SOLUTION]
 > J'ai écrit un **script de déploiement (Batch / PowerShell)** qui vérifie la présence de l'interpréteur Python et l'installe automatiquement si besoin. Une **documentation utilisateur** explique ensuite comment lancer le générateur.
 
+> [!IMAGE] Documentation personnelle
+> Capture de la documentation utilisateur du générateur.
+
 ## Résultat final
 
 L'utilisateur lance le script, répond à trois questions et obtient un fichier CSV de clients fictifs, particuliers ou sociétés, directement importable dans Odoo.
@@ -120,3 +130,8 @@ L'utilisateur lance le script, répond à trois questions et obtient un fichier 
 ![CSV des clients particuliers](./images/particulier-ap2.png "Exemple de fichier généré : 4 clients particuliers.")
 
 ![CSV des clients sociétés](./images/scvsocieteexel.png "Exemple de fichier généré : 4 clients sociétés.")
+
+Le bon fonctionnement de l'outil a été vérifié à l'aide d'un cahier de tests.
+
+> [!IMAGE] Cahier de tests
+> Capture du cahier de tests et de ses résultats.

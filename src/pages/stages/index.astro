@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
-import Cover from '../../components/Cover.astro';
+import LogoCover from '../../components/LogoCover.astro';
 import TechBadge from '../../components/TechBadge.astro';
 import Icon from '../../components/Icon.astro';
 import { getProjets, getStages, url, ph, anneeLabel } from '../../lib/utils';
@@ -29,14 +29,7 @@ const projets = await getProjets((p) => p.data.cadre === 'stage');
           return (
             <article class:list={['stage', { todo: d.aCompleter }]}>
               <a href={url(`/stages/${s.id}/`)} class="visual" tabindex="-1" aria-hidden="true">
-                <Cover
-                  src={d.couverture}
-                  alt={d.couvertureAlt}
-                  title={d.entreprise}
-                  label={`stage · ${anneeLabel(d.annee)}`}
-                  technologies={d.technologies}
-                  tone="stage"
-                />
+                <LogoCover logos={d.logos.length ? d.logos : d.technologies} />
               </a>
               <div class="info">
                 <div class="chips">
@@ -120,26 +113,15 @@ const projets = await getProjets((p) => p.data.cadre === 'stage');
     border-color: var(--ph-line);
   }
   .visual {
-    display: flex;
-    align-items: center;
-    padding: 1.75rem;
+    display: block;
     border-right: 1px solid var(--line);
     text-decoration: none;
-    background:
-      radial-gradient(rgba(15, 118, 110, 0.12) 1px, transparent 1px) 0 0 / 16px 16px,
-      linear-gradient(140deg, #e6f5f3 0%, #f0fdf4 50%, #eef2ff 100%);
   }
-  .visual :global(.cover) {
-    width: 100%;
-    padding: 0;
-    background: none;
-    border: 0;
-    border-radius: 10px;
-    overflow: hidden;
-    box-shadow: var(--shadow-lg);
-  }
-  .visual :global(.cover::before) {
-    display: none;
+  .visual :global(.logo-cover) {
+    height: 100%;
+    min-height: 240px;
+    aspect-ratio: auto;
+    border-bottom: 0;
   }
   .info {
     padding: 1.75rem 2rem;
@@ -240,9 +222,7 @@ const projets = await getProjets((p) => p.data.cadre === 'stage');
     }
     .visual {
       border-right: 0;
-    }
-    .visual {
-      padding: 1.25rem;
+      border-bottom: 1px solid var(--line);
     }
     .info {
       padding: 1.4rem;

@@ -8,8 +8,10 @@ categorie: Application web
 date: Sept. – déc. 2026
 periode: du 29/09/26 au 03/12/26
 ordre: 1
-couverture: ./images/page-projets.png
-couvertureAlt: Page « Projets » de l'application GitLab Admin
+logos:
+  - GitLab
+  - JavaScript
+  - Vite
 technologies:
   - JavaScript
   - HTML / CSS
@@ -54,11 +56,6 @@ galerie:
     titre: Page Projets
     legende: Chargement, changement de visibilité, suppression et restauration par lots.
     type: Interface
-documents:
-  - Cahier des charges
-  - Comptes rendus des tickets GitLab
-  - Fichier de tests de l'API (api-gitlab-projet.json)
-  - Sources (dépôt GitLab ap31-gitlab-admin-gr3)
 bilan: "[Bilan personnel — par exemple : première application qui consomme une vraie API REST, intérêt d'une architecture découpée en Api / View / Controller, rôle de chef de projet et suivi par tickets et merge requests.]"
 ---
 

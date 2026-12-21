@@ -1,7 +1,7 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Cover from '../../components/Cover.astro';
+import LogoCover from '../../components/LogoCover.astro';
 import TechBadge from '../../components/TechBadge.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import Gallery from '../../components/Gallery.astro';
@@ -62,16 +62,7 @@ const competences = [...comp.entries()].sort(([a], [b]) => a.localeCompare(b));
           }
         </div>
         <div class="reveal reveal-2">
-          <Cover
-            src={d.couverture}
-            alt={d.couvertureAlt}
-            title={d.entreprise}
-            label={`stage · ${stage.id}`}
-            technologies={d.technologies}
-            variant="hero"
-            tone="stage"
-            eager
-          />
+          <LogoCover logos={d.logos.length ? d.logos : d.technologies} variant="hero" />
         </div>
       </div>
     </div>

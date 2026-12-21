@@ -5,7 +5,7 @@ import Icon from './Icon.astro';
 import { ph } from '../lib/utils';
 
 interface Props {
-  items: { src: ImageMetadata; titre?: string; legende: string; type?: string }[];
+  items: { src?: ImageMetadata; titre?: string; legende: string; type?: string }[];
   group: string;
   /** Affiche un numéro de production (P1, P2…) */
   numbered?: boolean;
@@ -15,7 +15,7 @@ const { items, group, numbered = false } = Astro.props;
 // Version « grand format » pour la visionneuse (taille d'origine, max 2000 px).
 const full = await Promise.all(
   items.map((it) =>
-    getImage({ src: it.src, format: 'webp', quality: 90, width: Math.min(it.src.width, 2000) }),
+    it.src ? getImage({ src: it.src, format: 'webp', quality: 90, width: Math.min(it.src.width, 2000) }) : null,
   ),
 );
 ---
@@ -23,9 +23,15 @@ const full = await Promise.all(
 <div class="gallery">
   {
     items.map((it, i) => (
-      <figure class:list={['shot', { wide: it.src.width / it.src.height > 3.2 }]}>
+      <figure class:list={['shot', { wide: it.src && it.src.width / it.src.height > 3.2 }]}>
+        {!it.src ? (
+          <div class="frame todo">
+            <Icon name="image" size={26} />
+            <mark class="ph">[Image à ajouter]</mark>
+          </div>
+        ) : (
         <a
-          href={full[i].src}
+          href={full[i]!.src}
           data-lightbox={group}
           data-caption={(numbered ? `P${i + 1} — ` : '') + (it.titre ? `${it.titre} : ` : '') + it.legende}
           data-alt={it.legende}
@@ -45,6 +51,7 @@ const full = await Promise.all(
             <Icon name="zoom" size={18} />
           </span>
         </a>
+        )}
         <figcaption>
           {numbered && <span class="num">P{i + 1}</span>}
           <span class="cap">
@@ -88,6 +95,15 @@ const full = await Promise.all(
     cursor: zoom-in;
     transition: border-color 0.2s, box-shadow 0.25s;
     flex: 1;
+  }
+  .frame.todo {
+    cursor: default;
+    flex-direction: column;
+    gap: 0.6rem;
+    color: var(--faint);
+    border-style: dashed;
+    border-color: var(--ph-line);
+    min-height: 180px;
   }
   .frame:hover {
     border-color: var(--accent-line);

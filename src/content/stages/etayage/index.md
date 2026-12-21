@@ -8,8 +8,10 @@ dates: 18 mai – 26 juin 2026
 duree: 6 semaines
 tuteur: Aurélien Lemaire
 ordre: 1
-couverture: ./images/architecture-etayage.png
-couvertureAlt: Schéma de l'architecture Manager / Installer / Base de données d'Etayage
+logos:
+  - n8n
+  - Flutter
+  - WordPress
 technologies:
   - n8n
   - Docker
@@ -20,6 +22,7 @@ technologies:
   - TypeScript
   - MySQL
   - Bash
+  - WordPress
   - WP-CLI
   - GitHub
 missions:
@@ -49,7 +52,7 @@ semaines:
   - numero: 4
     dates: 8 – 12 juin
     titre: "BP-COM : plugins dynamiques et n8n multi-cloud"
-    resume: Interface de sélection des plugins, installation dynamique des plugins et du template en Bash (jq), puis amélioration du flux n8n en binôme avec Noa Perez.
+    resume: Interface de sélection des plugins, installation dynamique des plugins et du template en Bash (jq), puis flux n8n rendu multi-cloud avec un formulaire dynamique.
     realisation: installateur-wordpress-flutter
   - numero: 5
     dates: 15 – 19 juin
@@ -83,6 +86,6 @@ Au moment de mon stage, l'entreprise comptait **un seul salarié : mon tuteur**.
 
 ## Contexte du stage
 
-J'ai été accueilli par mon tuteur, **Aurélien Lemaire**, avec d'autres stagiaires, dont **Noa Perez** avec qui j'ai travaillé en binôme en semaine 4. Chaque semaine, mon tuteur fixait les objectifs, et je rendais compte de mon avancement dans un compte rendu d'activité hebdomadaire. Les échanges étaient surtout informels et quotidiens, avec une validation par le tuteur à chaque étape importante (design, première version d'un flux…).
+J'ai été accueilli par mon tuteur, **Aurélien Lemaire**, aux côtés d'autres stagiaires. Chaque semaine, mon tuteur fixait les objectifs, et je rendais compte de mon avancement dans un compte rendu d'activité hebdomadaire. Les échanges étaient surtout informels et quotidiens, avec une validation par le tuteur à chaque étape importante (design, première version d'un flux…).
 
 L'entreprise s'appuie sur une application interne, **Étayage Manager**, composée d'un *Manager* (où l'utilisateur configure et crée des clouds), d'un *Installer* (qui exécute les commandes d'installation) et d'une base de données commune. Mes deux missions s'inscrivaient dans cet écosystème.

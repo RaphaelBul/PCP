@@ -4,13 +4,15 @@ resume: Héberger n8n et Open Notebook avec Docker, puis créer un flux qui réc
 annee: 1
 cadre: stage
 stage: etayage
-type: Professionnel — individuel, puis en binôme avec Noa Perez
+type: Professionnel — individuel
 categorie: Automatisation
 date: Mai – juin 2026
 periode: du 18/05/26 au 12/06/26
 ordre: 1
-couverture: ./images/workflow-n8n-partie-3.png
-couvertureAlt: Partie du workflow n8n avec un aiguillage selon le type de fichier
+logos:
+  - n8n
+  - Nextcloud
+  - Docker
 technologies:
   - n8n
   - Open Notebook
@@ -21,7 +23,7 @@ technologies:
 pointsCles:
   - Flux livré et validé par le tuteur
   - Apprentissage autonome de Docker, n8n et des clés API
-  - Version multi-cloud réalisée en binôme avec un autre stagiaire
+  - Flux rendu utilisable sur tous les clouds d'Etayage
 competences:
   - code: B1.2
     detail: Rédaction de fiches support destinées aux utilisateurs qui rencontrent des difficultés avec Nextcloud.
@@ -58,14 +60,9 @@ galerie:
     titre: Page Open Notebook hébergée en local
     legende: Le carnet alimenté par le flux.
     type: Capture
-documents:
-  - Fiches support Nextcloud (dossier de stage)
-  - Comptes rendus d'activité hebdomadaires (semaines 1, 2 et 4)
-liens:
-  - label: Dossier de stage Etayage (SharePoint du lycée)
-    url: https://siovhblyceebasch-my.sharepoint.com/:f:/g/personal/raphael_bulourde_lycee-basch_fr/IgDL5MIV9NjRSJ4eXHVZogygAX6dHhldAmPMD8V2KkYggpQ?e=63SnjP
-  - label: Images complémentaires (SharePoint du lycée)
-    url: https://siovhblyceebasch-my.sharepoint.com/:f:/g/personal/raphael_bulourde_lycee-basch_fr/IgB2SDPQXE5oTIQNl-lM8SenAX3BQ2WQEgH23O3lyOR6iEU?e=JNeMWE
+  - titre: Fiches support Nextcloud
+    legende: "[Capture d'une fiche support rédigée pour les utilisateurs de Nextcloud]"
+    type: Document
 bilan: "[Bilan personnel — par exemple : découverte de l'automatisation « low-code » et de Docker, compréhension des API et des clés d'authentification, importance des retours du tuteur pour faire évoluer une solution.]"
 ---
 
@@ -91,6 +88,9 @@ Je ne connaissais ni Docker, ni n8n, ni Open Notebook. J'ai commencé par les pr
 ![Conteneurs Docker du projet](./images/conteneur-docker.png "n8n, Open Notebook et SurrealDB tournent chacun dans leur conteneur.")
 
 En parallèle, j'ai rédigé des **fiches support** pour aider les utilisateurs qui rencontrent des difficultés avec Nextcloud. Ce sont justement ces fiches que le flux doit ensuite transmettre à Open Notebook.
+
+> [!IMAGE] Fiches support Nextcloud
+> Capture d'une fiche support rédigée pour les utilisateurs de Nextcloud.
 
 > [!PROBLEME] Faire communiquer trois applications
 > Chaque outil a sa propre API et son propre mode d'authentification. Il fallait configurer les **clés API** entre Nextcloud, n8n et Open Notebook, ainsi que la clé de l'**API OpenAI** utilisée pour enrichir les traitements.
@@ -125,13 +125,13 @@ Après une présentation à mon tuteur, j'ai fiabilisé le flux.
 
 ![Partie 3 du workflow](./images/workflow-n8n-partie-3.png "L'aiguillage (Switch) applique le bon traitement à chaque type de fichier.")
 
-### 4. Un flux utilisable par tous (semaine 4, avec Noa Perez)
+### 4. Un flux utilisable par tous (semaine 4)
 
 > [!PROBLEME] Un flux figé sur un seul carnet et un seul cloud
-> Le carnet de destination était saisi à la main dans le flux, et celui-ci ne fonctionnait que pour le cloud d'un seul client. Ce n'était pas exploitable par quelqu'un d'autre que moi.
+> Le carnet de destination était saisi à la main dans le flux, et celui-ci ne fonctionnait que pour le cloud d'un seul client. Un autre stagiaire, qui devait s'en servir, ne pouvait pas l'utiliser sans modifier le flux.
 
 > [!SOLUTION]
-> Avec **Noa Perez**, un autre stagiaire, nous avons ajouté un **formulaire dynamique**. Ses menus déroulants listent les carnets récupérés par l'API d'Open Notebook et les dossiers de Nextcloud. Le flux s'adapte désormais à **tous les clouds** hébergés par Etayage.
+> J'ai ajouté un **formulaire dynamique**. Ses menus déroulants listent les carnets récupérés par l'API d'Open Notebook et les dossiers de Nextcloud. Le flux s'adapte désormais à **tous les clouds** hébergés par Etayage.
 
 ![Partie 1 du workflow](./images/workflow-n8n-partie-1.png "Le formulaire récupère la liste des carnets via l'API, puis propose le choix à l'utilisateur.")
 

@@ -49,18 +49,21 @@ type: En groupe             # Individuel, En groupe, Professionnel…
 categorie: Application web
 date: Février 2027
 ordre: 1                    # ordre d'affichage
-couverture: ./images/accueil.png
-couvertureAlt: Page d'accueil de l'application
+logos: [PHP, MySQL]           # visuel du projet (3 logos max)
 technologies: [PHP, MySQL, HTML / CSS, Git]
 pointsCles:
   - Un point fort du projet
 competences:
   - code: B2.1
     detail: Ce que j'ai fait qui relève de cette compétence.
-galerie:
+periode: du 05/01/27 au 12/02/27   # format du tableau de synthèse
+galerie:                    # productions associées (P1, P2… dans le tableau)
   - src: ./images/accueil.png
-    legende: Page d'accueil
+    titre: Page d'accueil   # intitulé repris dans le tableau de synthèse
+    legende: Page d'accueil de l'application
     type: Capture          # Capture, Schéma, Diagramme, Interface, Code…
+  - titre: Cahier des charges   # sans src : emplacement « image à ajouter »
+    legende: Capture du cahier des charges
 liens:
   - label: Dépôt GitLab
     url: https://gitlab.com/...
@@ -81,20 +84,15 @@ brouillon: false            # true = masqué du site
 ...
 ```
 
-Tous les champs facultatifs (couverture, galerie, compétences, liens, bilan…) peuvent être retirés : la section correspondante disparaît simplement de la page. Les sections du texte (`## …`) sont libres et alimentent automatiquement le sommaire.
+Tous les champs facultatifs (logos, galerie, compétences, liens, bilan…) peuvent être retirés : la section correspondante disparaît simplement de la page. Les sections du texte (`## …`) sont libres et alimentent automatiquement le sommaire.
 
 Les codes de compétences possibles sont `B1.1` à `B1.6` et `B2.1` à `B2.3` (voir `src/data/competences.ts`). Le **tableau de synthèse** de la page d'accueil se met à jour tout seul.
 
 ## Tableau de synthèse officiel (.xlsx)
 
-Le tableau de synthèse de l'épreuve E5 est **généré automatiquement** à partir du contenu du site, par le script `scripts/tableau_synthese.py` :
+Le tableau de synthèse de l'épreuve E5 est un **fichier fixe** : `static/documents/tableau-de-synthese.xlsx`. Le bouton « Tableau de synthèse officiel (.xlsx) » du site le propose au téléchargement. Pour le mettre à jour, remplacez simplement ce fichier (en gardant le même nom).
 
-- une ligne par réalisation (formation, stage de 1re année, stage de 2e année) ;
-- la période (champ `periode`, au format « du JJ/MM/AA au JJ/MM/AA ») ;
-- les productions : les images de `galerie` numérotées **P1, P2…** exactement comme dans la section « Productions associées » des pages, puis les `documents` ;
-- une croix pour chaque compétence du bloc 1 présente dans `competences`.
-
-Le modèle officiel est `scripts/modele-tableau-synthese.xlsx`. Le résultat, `static/documents/tableau-de-synthese.xlsx`, est téléchargeable depuis le site. Il est régénéré à chaque déploiement ; pour le produire en local : `npm run tableau` (nécessite `pip install openpyxl pyyaml`).
+Les productions y sont numérotées **P1, P2…** comme dans la section « Productions associées » de chaque page projet : pensez à garder les deux cohérents.
 
 ## Écrire le récit d'un projet
 
@@ -110,7 +108,7 @@ Le texte d'un projet se lit comme un exposé : les images s'insèrent au fil du 
 > Comment je l'ai résolu.
 ```
 
-Autres encadrés disponibles : `[!RESULTAT]` et `[!INFO]`. Le nombre de problèmes résolus s'affiche automatiquement en haut de la page.
+Autres encadrés disponibles : `[!RESULTAT]`, `[!INFO]` et `[!IMAGE]` (emplacement d'une image importante encore à ajouter). Le nombre de problèmes résolus s'affiche automatiquement en haut de la page.
 
 ## Ajouter un stage
 

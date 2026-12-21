@@ -581,3 +581,23 @@ mark.ph {
 .prose tr:last-child td {
   border-bottom: 0;
 }
+.callout-image {
+  border: 1px dashed var(--ph-line);
+  background: var(--ph-bg);
+  text-align: center;
+  padding: 1.6rem 1.2rem 1rem;
+}
+.callout-image .callout-head {
+  justify-content: center;
+}
+.callout-image .callout-label {
+  background: #fff;
+  color: var(--ph-ink);
+}
+.callout-image .callout-title {
+  color: var(--ph-ink);
+}
+.callout-image .callout-body {
+  color: var(--ph-ink);
+  font-size: 0.9rem;
+}

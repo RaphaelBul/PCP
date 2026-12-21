@@ -33,8 +33,8 @@ const projets = defineCollection({
       date: z.string(),
       /** Ordre d'affichage (plus petit = en premier) */
       ordre: z.number().default(100),
-      couverture: image().optional(),
-      couvertureAlt: z.string().optional(),
+      /** Logos affichés comme visuel du projet (noms de technologies, 3 max) */
+      logos: z.array(z.string()).default([]),
       technologies: z.array(z.string()).default([]),
       competences: z
         .array(
@@ -51,7 +51,8 @@ const projets = defineCollection({
       galerie: z
         .array(
           z.object({
-            src: image(),
+            /** Image de la production. Absente = emplacement « image à ajouter » */
+            src: image().optional(),
             /** Intitulé court, repris dans le tableau de synthèse */
             titre: z.string(),
             legende: z.string(),
@@ -60,8 +61,6 @@ const projets = defineCollection({
           }),
         )
         .default([]),
-      /** Autres documents à citer dans le tableau de synthèse (CDC, documentation…) */
-      documents: z.array(z.string()).default([]),
       /** Période au format du tableau de synthèse : « du JJ/MM/AA au JJ/MM/AA » */
       periode: z.string().optional(),
       liens: z.array(z.object({ label: z.string(), url: z.string() })).default([]),
@@ -94,9 +93,8 @@ const stages = defineCollection({
       tuteur: z.string().optional(),
       siteWeb: z.string().optional(),
       ordre: z.number().default(100),
-      logo: image().optional(),
-      couverture: image().optional(),
-      couvertureAlt: z.string().optional(),
+      /** Logos affichés comme visuel du stage (noms de technologies, 3 max) */
+      logos: z.array(z.string()).default([]),
       technologies: z.array(z.string()).default([]),
       missions: z.array(z.string()).default([]),
       problematiques: z.array(z.string()).default([]),

@@ -9,8 +9,10 @@ categorie: Application
 date: Mai – juin 2026
 periode: du 27/05/26 au 26/06/26
 ordre: 2
-couverture: ./images/page-bp-com-partie-1.png
-couvertureAlt: Formulaire Flutter de création d'une offre WordPress
+logos:
+  - WordPress
+  - Flutter
+  - Bash
 technologies:
   - Flutter
   - Dart
@@ -68,13 +70,12 @@ galerie:
     titre: Page BP-COM Flutter en 2 parties
     legende: "Partie 2 : pages du site et sélection des plugins."
     type: Interface
-documents:
-  - Comptes rendus d'activité hebdomadaires (semaines 2, 3, 4 et 6)
-liens:
-  - label: Dossier de stage Etayage (SharePoint du lycée)
-    url: https://siovhblyceebasch-my.sharepoint.com/:f:/g/personal/raphael_bulourde_lycee-basch_fr/IgDL5MIV9NjRSJ4eXHVZogygAX6dHhldAmPMD8V2KkYggpQ?e=63SnjP
-  - label: Images complémentaires (SharePoint du lycée)
-    url: https://siovhblyceebasch-my.sharepoint.com/:f:/g/personal/raphael_bulourde_lycee-basch_fr/IgBqYcJaALWVSbmDTyxUkoRYAZPKsxhHdolTzE2_lELlj2A?e=6HLEiW
+  - titre: Script Bash d'installation des plugins
+    legende: "[Capture du script qui lit le JSON avec jq et installe chaque plugin]"
+    type: Code
+  - titre: Configuration SMTP
+    legende: "[Capture de l'interface SMTP : choix Oui / Non et champs de configuration]"
+    type: Interface
 bilan: "[Bilan personnel — par exemple : première contribution à une application d'entreprise existante, découverte de Flutter, compréhension d'une architecture complète (interface, base de données, scripts d'installation), importance de la cohérence entre ce que l'utilisateur voit et les données réellement envoyées.]"
 ---
 
@@ -141,9 +142,15 @@ Côté Installer, j'ai fait évoluer le script `makeplugins.sh` : au lieu d'une 
 > [!SOLUTION]
 > J'ai utilisé l'outil **jq** pour extraire chaque plugin du tableau, puis une boucle pour lancer l'installation de chacun.
 
+> [!IMAGE] Script Bash d'installation des plugins
+> Capture du script qui lit le JSON avec jq et installe chaque plugin.
+
 ### 4. Messagerie SMTP (semaine 6)
 
 Les sites WordPress envoient des e-mails automatiques (confirmation de compte, mot de passe oublié…). Par défaut, ces e-mails finissent souvent en indésirables. J'ai donc ajouté un plugin **SMTP** : un choix **Oui / Non**, et, si « Oui », des champs pour l'hébergeur, le port, l'identifiant et le mot de passe. Le script d'installation applique ensuite cette configuration.
+
+> [!IMAGE] Configuration SMTP
+> Capture de l'interface SMTP : choix Oui / Non et champs de configuration.
 
 > [!PROBLEME] Des valeurs cachées pouvaient partir en base
 > Si l'utilisateur remplissait les champs SMTP puis repassait sur « Non », les valeurs restaient en mémoire sans être affichées. En validant, d'anciens identifiants auraient pu être envoyés en base malgré l'option désactivée.
