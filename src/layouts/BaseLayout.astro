@@ -17,11 +17,11 @@ interface Props {
 }
 
 const { title, description, section, image } = Astro.props;
-const siteName = `${profil.prenom} ${profil.nom} — Portfolio BTS SIO SLAM`;
+const siteName = `${profil.prenom} ${profil.nom} — Portefeuille de compétences BTS SIO SLAM`;
 const fullTitle = title ? `${title} · ${profil.prenom} ${profil.nom}` : siteName;
 const desc =
   description ??
-  `Portfolio de compétences de ${profil.prenom} ${profil.nom}, étudiant en BTS SIO option SLAM : projets de formation, stages et compétences.`;
+  `Portefeuille de compétences de ${profil.prenom} ${profil.nom}, BTS SIO option SLAM : réalisations en formation et en stage, compétences du référentiel.`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = image ? new URL(image, Astro.site).toString() : undefined;
 ---
