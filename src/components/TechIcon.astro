@@ -1,0 +1,39 @@
+---
+import { getTech } from '../data/technologies';
+interface Props {
+  name: string;
+  size?: number;
+}
+const { name, size = 18 } = Astro.props;
+const t = getTech(name);
+---
+
+{
+  t.path ? (
+    <svg class="tech-icon" width={size} height={size} viewBox="0 0 24 24" fill={t.color} aria-hidden="true">
+      <path d={t.path} />
+    </svg>
+  ) : (
+    <span class="tech-mono" style={`--c:${t.color};--s:${size}px`} aria-hidden="true">
+      {t.monogram}
+    </span>
+  )
+}
+
+<style>
+  .tech-icon {
+    flex: none;
+  }
+  .tech-mono {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: var(--s);
+    height: var(--s);
+    border-radius: 5px;
+    background: var(--c);
+    color: #fff;
+    font: 700 calc(var(--s) * 0.42) / 1 var(--mono);
+    letter-spacing: -0.02em;
+  }
+</style>

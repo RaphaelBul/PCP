@@ -1,0 +1,30 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  lead?: string;
+}
+const { eyebrow, title, lead } = Astro.props;
+---
+
+<header class="page-hero">
+  <div class="container">
+    <p class="eyebrow reveal">{eyebrow}</p>
+    <h1 class="reveal reveal-2">{title}</h1>
+    {lead && <p class="lead reveal reveal-3">{lead}</p>}
+    <slot />
+  </div>
+</header>
+
+<style>
+  .page-hero {
+    padding: clamp(3rem, 7vw, 5rem) 0 clamp(2.5rem, 5vw, 3.5rem);
+    background:
+      radial-gradient(900px 340px at 90% -20%, rgba(99, 102, 241, 0.12), transparent 70%),
+      linear-gradient(to bottom, #fff, var(--bg));
+    border-bottom: 1px solid var(--line);
+  }
+  h1 {
+    max-width: 18ch;
+  }
+</style>

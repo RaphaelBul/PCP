@@ -1,0 +1,24 @@
+# Déploiement du portfolio sur GitLab Pages.
+# Le build Astro est écrit dans `public/`, le dossier publié par GitLab Pages.
+image: node:22
+
+variables:
+  # Sous-chemin du site : https://<groupe>.gitlab.io/<projet>/
+  # Si le projet s'appelle <groupe>.gitlab.io (site « racine »), remplacez par "/".
+  BASE_PATH: "/$CI_PROJECT_NAME/"
+  SITE_URL: "https://$CI_PROJECT_ROOT_NAMESPACE.gitlab.io"
+
+cache:
+  key:
+    files: [package-lock.json]
+  paths: [.npm/]
+
+pages:
+  stage: deploy
+  script:
+    - npm ci --cache .npm --prefer-offline
+    - npm run build
+  artifacts:
+    paths: [public]
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

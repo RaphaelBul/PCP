@@ -1,0 +1,169 @@
+---
+/**
+ * Tableau de synthèse : projets × compétences du référentiel.
+ * Généré automatiquement à partir des projets — rien à mettre à jour à la main.
+ */
+import { COMPETENCES, COMPETENCE_CODES } from '../data/competences';
+import { url, ph, anneeLabel, type Projet } from '../lib/utils';
+
+interface Props {
+  projets: Projet[];
+}
+const { projets } = Astro.props;
+const rows = [...projets].sort((a, b) => a.data.annee - b.data.annee || a.data.ordre - b.data.ordre);
+---
+
+<div class="matrix-wrap" role="region" aria-label="Tableau de synthèse des compétences" tabindex="0">
+  <table class="matrix">
+    <thead>
+      <tr>
+        <th scope="col" class="proj">Réalisation</th>
+        {
+          COMPETENCE_CODES.map((code) => (
+            <th scope="col" class:list={['c', `b${COMPETENCES[code].bloc}`]}>
+              <abbr title={COMPETENCES[code].label}>{code}</abbr>
+            </th>
+          ))
+        }
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((p) => {
+          const codes = new Set(p.data.competences.map((c) => c.code));
+          return (
+            <tr>
+              <th scope="row" class="proj">
+                <a href={url(`/projets/${p.id}/`)} set:html={ph(p.data.titre)} />
+                <span class="sub">
+                  {anneeLabel(p.data.annee)} · {p.data.cadre === 'stage' ? 'Stage' : 'Formation'}
+                </span>
+              </th>
+              {COMPETENCE_CODES.map((code) => (
+                <td class="c">
+                  {codes.has(code) ? (
+                    <span class={`dot b${COMPETENCES[code].bloc}`} title={`${code} — ${COMPETENCES[code].label}`}>
+                      <span class="visually-hidden">Oui</span>
+                    </span>
+                  ) : (
+                    <span class="none" aria-hidden="true" />
+                  )}
+                </td>
+              ))}
+            </tr>
+          );
+        })
+      }
+    </tbody>
+  </table>
+</div>
+<ul class="legend">
+  {
+    COMPETENCE_CODES.map((code) => (
+      <li>
+        <span class={`k b${COMPETENCES[code].bloc}`}>{code}</span> {COMPETENCES[code].label}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .matrix-wrap {
+    position: relative;
+    overflow-x: auto;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+  }
+  .matrix {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    min-width: 720px;
+  }
+  th,
+  td {
+    padding: 0.8rem 0.6rem;
+    border-bottom: 1px solid var(--line);
+    text-align: center;
+  }
+  tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+  tbody tr:hover {
+    background: var(--surface-2);
+  }
+  thead th {
+    font: 600 0.76rem/1 var(--mono);
+    color: var(--muted);
+    background: var(--surface-2);
+  }
+  thead th.b1 {
+    color: var(--stage);
+  }
+  thead th.b2 {
+    color: var(--accent);
+  }
+  abbr {
+    text-decoration: none;
+    cursor: help;
+  }
+  .proj {
+    text-align: left;
+    padding-left: 1.2rem;
+    min-width: 260px;
+  }
+  tbody .proj a {
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  tbody .proj a:hover {
+    color: var(--accent);
+  }
+  .sub {
+    display: block;
+    font-weight: 400;
+    font-size: 0.78rem;
+    color: var(--faint);
+    margin-top: 0.15rem;
+  }
+  .dot {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+  .dot.b1 {
+    background: var(--stage);
+    box-shadow: 0 0 0 4px var(--stage-soft);
+  }
+  .none {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--line);
+  }
+  .legend {
+    list-style: none;
+    padding: 0;
+    margin: 1.2rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: 0.4rem 1.5rem;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+  .k {
+    font: 600 0.74rem/1 var(--mono);
+    color: var(--accent);
+    margin-right: 0.35rem;
+  }
+  .k.b1 {
+    color: var(--stage);
+  }
+</style>

@@ -1,0 +1,141 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from './PageHero.astro';
+import ProjectCard from './ProjectCard.astro';
+import Icon from './Icon.astro';
+import { getProjets, getStages, url, ph } from '../lib/utils';
+
+interface Props {
+  annee: 1 | 2;
+}
+const { annee } = Astro.props;
+const nom = annee === 1 ? 'Première année' : 'Deuxième année';
+const code = annee === 1 ? 'SIO1' : 'SIO2';
+
+const formation = await getProjets((p) => p.data.annee === annee && p.data.cadre === 'formation');
+const missions = await getProjets((p) => p.data.annee === annee && p.data.cadre === 'stage');
+const stages = (await getStages()).filter((s) => s.data.annee === annee);
+const techCount = new Set([...formation, ...missions].flatMap((p) => p.data.technologies)).size;
+const compCount = new Set([...formation, ...missions].flatMap((p) => p.data.competences.map((c) => c.code))).size;
+
+const lead =
+  annee === 1
+    ? 'Les projets réalisés pendant ma première année de BTS SIO : premiers développements, ateliers de professionnalisation et travaux pratiques.'
+    : 'Les projets réalisés pendant ma deuxième année de BTS SIO, en spécialité SLAM : des réalisations plus complètes et plus proches des besoins réels des organisations.';
+---
+
+<BaseLayout title={`${nom} — projets`} description={lead}>
+  <PageHero eyebrow={`BTS SIO · ${code}`} title={`Projets de ${nom.toLowerCase()}`} lead={lead}>
+    <dl class="stats reveal reveal-3">
+      <div><dt>Projets de formation</dt><dd>{formation.length}</dd></div>
+      <div><dt>Missions de stage</dt><dd>{missions.length}</dd></div>
+      <div><dt>Technologies</dt><dd>{techCount}</dd></div>
+      <div><dt>Compétences couvertes</dt><dd>{compCount}<span>/9</span></dd></div>
+    </dl>
+  </PageHero>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">En formation</p>
+          <h2>Projets de formation</h2>
+        </div>
+        <p>Cliquez sur un projet pour découvrir son contexte, ses objectifs, sa réalisation et son résultat.</p>
+      </div>
+      {
+        formation.length > 0 ? (
+          <div class="grid grid-3">
+            {formation.map((p) => (
+              <ProjectCard projet={p} />
+            ))}
+          </div>
+        ) : (
+          <div class="empty">
+            <Icon name="layers" size={22} />
+            <p>
+              <mark class="ph">[Aucun projet pour le moment]</mark> — ajoutez un dossier dans
+              <code>src/content/projets/</code> avec <code>annee: {annee}</code>.
+            </p>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  {
+    (missions.length > 0 || stages.length > 0) && (
+      <section class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow" style="color: var(--stage)">
+                En entreprise
+              </p>
+              <h2>Réalisations en stage</h2>
+            </div>
+            {stages.map((s) => (
+              <a class="btn btn-ghost" href={url(`/stages/${s.id}/`)}>
+                <Icon name="briefcase" size={17} />
+                <span>
+                  Stage chez <span set:html={ph(s.data.entreprise)} />
+                </span>
+                <Icon name="arrowRight" size={16} />
+              </a>
+            ))}
+          </div>
+          {missions.length > 0 && (
+            <div class="grid grid-3">
+              {missions.map((p) => (
+                <ProjectCard projet={p} />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 2rem 0 0;
+  }
+  .stats div {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 0.75rem 1.1rem;
+    min-width: 150px;
+  }
+  .stats dt {
+    font-size: 0.78rem;
+    color: var(--faint);
+  }
+  .stats dd {
+    margin: 0.15rem 0 0;
+    font: 700 1.5rem/1.2 var(--font);
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+  .stats dd span {
+    font-size: 0.9rem;
+    color: var(--faint);
+    font-weight: 500;
+  }
+  .empty {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    padding: 1.5rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius);
+    color: var(--muted);
+  }
+  .empty p {
+    margin: 0;
+  }
+</style>

@@ -1,0 +1,162 @@
+---
+import Cover from './Cover.astro';
+import TechBadge from './TechBadge.astro';
+import Icon from './Icon.astro';
+import { url, ph, type Projet } from '../lib/utils';
+
+interface Props {
+  projet: Projet;
+  headingLevel?: 'h2' | 'h3';
+}
+const { projet, headingLevel = 'h3' } = Astro.props;
+const d = projet.data;
+const H = headingLevel;
+const shown = d.technologies.slice(0, 4);
+const more = d.technologies.length - shown.length;
+const isStage = d.cadre === 'stage';
+---
+
+<article class:list={['pcard', { todo: d.aCompleter }]}>
+  <a href={url(`/projets/${projet.id}/`)} class="cover-link" tabindex="-1" aria-hidden="true">
+    <Cover
+      src={d.couverture}
+      alt={d.couvertureAlt}
+      title={d.titre}
+      label={projet.id}
+      technologies={d.technologies}
+      tone={isStage ? 'stage' : 'accent'}
+    />
+  </a>
+  <div class="body">
+    <div class="meta">
+      <span class:list={['chip', isStage ? 'chip-stage' : 'chip-accent']}>{isStage ? 'Stage' : 'Formation'}</span>
+      <span class="chip" set:html={ph(d.categorie)} />
+      {d.aCompleter && <span class="chip chip-todo">À compléter</span>}
+    </div>
+    <H class="title">
+      <a href={url(`/projets/${projet.id}/`)} set:html={ph(d.titre)} />
+    </H>
+    <p class="resume" set:html={ph(d.resume)} />
+    <div class="techs" aria-label="Technologies">
+      {shown.map((t) => <TechBadge name={t} />)}
+      {more > 0 && <span class="more">+{more}</span>}
+    </div>
+    <div class="foot">
+      <span class="type"><Icon name={/groupe|équipe/i.test(d.type) ? 'users' : 'user'} size={15} /><span set:html={ph(d.type)} /></span>
+      <span class="go" aria-hidden="true">Voir le projet <Icon name="arrowRight" size={16} /></span>
+    </div>
+  </div>
+</article>
+
+<style>
+  .pcard {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), border-color 0.3s;
+  }
+  .pcard:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--line-strong);
+  }
+  .pcard:hover :global(.shot) {
+    transform: scale(1.025);
+  }
+  .pcard.todo {
+    border-style: dashed;
+    border-color: var(--ph-line);
+  }
+  .cover-link {
+    display: block;
+    text-decoration: none;
+  }
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.25rem 1.35rem 1.2rem;
+    flex: 1;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .title {
+    font-size: 1.2rem;
+    margin: 0.15rem 0 0;
+  }
+  .title a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  /* toute la carte est cliquable */
+  .title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .title a:focus-visible {
+    outline: none;
+  }
+  .pcard:has(.title a:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .resume {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .techs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: auto;
+    padding-top: 0.25rem;
+  }
+  .more {
+    font: 500 0.78rem/1 var(--mono);
+    color: var(--muted);
+    align-self: center;
+    padding-left: 0.2rem;
+  }
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.84rem;
+  }
+  .type {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--muted);
+  }
+  .go {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+    transition: gap 0.25s var(--ease);
+  }
+  .pcard:hover .go {
+    gap: 0.55rem;
+  }
+</style>

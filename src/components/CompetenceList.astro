@@ -1,0 +1,85 @@
+---
+import { COMPETENCES, type CompetenceCode } from '../data/competences';
+import { ph } from '../lib/utils';
+
+interface Props {
+  items: { code: CompetenceCode; detail?: string }[];
+}
+const { items } = Astro.props;
+const sorted = [...items].sort((a, b) => a.code.localeCompare(b.code));
+---
+
+<ol class="comp-list">
+  {
+    sorted.map((c) => (
+      <li class:list={['comp', `b${COMPETENCES[c.code].bloc}`]}>
+        <div class="head">
+          <span class="code">{c.code}</span>
+          <h3>{COMPETENCES[c.code].label}</h3>
+        </div>
+        {c.detail && <p set:html={ph(c.detail)} />}
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .comp-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+    gap: 1rem;
+  }
+  .comp {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.15rem 1.25rem;
+    position: relative;
+  }
+  .comp::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: 1.1rem;
+    bottom: 1.1rem;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--accent);
+  }
+  .comp.b1::before {
+    background: var(--stage);
+  }
+  .head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.7rem;
+    margin-bottom: 0.45rem;
+  }
+  .code {
+    flex: none;
+    font: 700 0.8rem/1 var(--mono);
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-line);
+    padding: 0.32rem 0.5rem;
+    border-radius: 7px;
+  }
+  .b1 .code {
+    color: var(--stage);
+    background: var(--stage-soft);
+    border-color: #b5e0da;
+  }
+  h3 {
+    font-size: 1rem;
+    margin: 0;
+    line-height: 1.35;
+  }
+  p {
+    margin: 0;
+    font-size: 0.93rem;
+    color: var(--muted);
+  }
+</style>

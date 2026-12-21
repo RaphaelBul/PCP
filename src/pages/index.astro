@@ -1,0 +1,668 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TechBadge from '../components/TechBadge.astro';
+import Icon from '../components/Icon.astro';
+import CompetenceMatrix from '../components/CompetenceMatrix.astro';
+import { profil, parcours, competencesTechniques, softSkills } from '../data/profil';
+import { getProjets, getStages, url, ph } from '../lib/utils';
+
+const projets = await getProjets();
+const stages = await getStages();
+const count = (annee: 1 | 2) => projets.filter((p) => p.data.annee === annee && p.data.cadre === 'formation').length;
+const missions = projets.filter((p) => p.data.cadre === 'stage').length;
+
+const acces = [
+  {
+    href: '/premiere-annee/',
+    n: '01',
+    titre: 'Première année',
+    texte: 'Projets de formation SIO1 : ateliers de professionnalisation et premiers développements.',
+    meta: `${count(1)} projet${count(1) > 1 ? 's' : ''}`,
+    icon: 'layers' as const,
+  },
+  {
+    href: '/deuxieme-annee/',
+    n: '02',
+    titre: 'Deuxième année',
+    texte: 'Projets de spécialité SLAM : applications plus complètes, proches des besoins réels.',
+    meta: `${count(2)} projet${count(2) > 1 ? 's' : ''}`,
+    icon: 'code' as const,
+  },
+  {
+    href: '/stages/',
+    n: '03',
+    titre: 'Stages',
+    texte: 'Expériences en entreprise : contexte, missions, réalisations et compétences développées.',
+    meta: `${stages.length} stage${stages.length > 1 ? 's' : ''} · ${missions} réalisation${missions > 1 ? 's' : ''}`,
+    icon: 'briefcase' as const,
+  },
+];
+---
+
+<BaseLayout>
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-text">
+        <p class="eyebrow reveal">Portfolio de compétences · BTS SIO SLAM</p>
+        <h1 class="reveal reveal-2">
+          {profil.prenom} {profil.nom}<span class="role">Futur développeur d'applications</span>
+        </h1>
+        <p class="lead reveal reveal-3" set:html={ph(profil.accroche)} />
+        <div class="cta reveal reveal-3">
+          <a class="btn btn-primary" href="#acces">Explorer mes projets <Icon name="arrowRight" size={17} /></a>
+          <a class="btn btn-ghost" href={url('/stages/')}>Mes stages</a>
+        </div>
+      </div>
+
+      <aside class="profile reveal reveal-2" aria-label="Fiche d'identité">
+        <div class="photo">
+          {
+            profil.photo ? (
+              <img src={url(profil.photo)} alt={`Photo de ${profil.prenom} ${profil.nom}`} />
+            ) : (
+              <div class="photo-ph">
+                <span class="init">{profil.initiales}</span>
+                <mark class="ph">[Photo de profil]</mark>
+              </div>
+            )
+          }
+        </div>
+        <dl class="id">
+          <div>
+            <dt>Formation</dt>
+            <dd>BTS SIO — option SLAM</dd>
+          </div>
+          <div>
+            <dt>En cours</dt>
+            <dd>{profil.anneeEnCours}</dd>
+          </div>
+          <div>
+            <dt>Établissement</dt>
+            <dd set:html={ph(profil.etablissement)} />
+          </div>
+          <div>
+            <dt>Ville</dt>
+            <dd set:html={ph(profil.ville)} />
+          </div>
+          <div>
+            <dt>Promotion</dt>
+            <dd set:html={ph(profil.promotion)} />
+          </div>
+        </dl>
+        <div class="contact">
+          <span><Icon name="mail" size={15} /> <span set:html={ph(profil.contact.email)} /></span>
+          {
+            profil.contact.github && (
+              <a href={profil.contact.github} rel="noopener">
+                <Icon name="github" size={15} /> GitHub
+              </a>
+            )
+          }
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ ACCÈS RAPIDE ============ -->
+  <section class="section" id="acces">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Accès rapide</p>
+          <h2>Parcourir le portfolio</h2>
+        </div>
+        <p>Trois espaces pour suivre mon évolution au cours des deux années de BTS.</p>
+      </div>
+      <div class="tiles">
+        {
+          acces.map((a) => (
+            <a class="tile" href={url(a.href)}>
+              <span class="tile-n">{a.n}</span>
+              <span class="tile-icon">
+                <Icon name={a.icon} size={22} />
+              </span>
+              <h3>{a.titre}</h3>
+              <p>{a.texte}</p>
+              <span class="tile-foot">
+                <span class="chip chip-mono">{a.meta}</span>
+                <Icon name="arrowRight" size={18} />
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PRÉSENTATION + PARCOURS ============ -->
+  <section class="section">
+    <div class="container two">
+      <div>
+        <p class="eyebrow">À propos</p>
+        <h2>Qui suis-je ?</h2>
+        <div class="prose">
+          {profil.presentation.map((p) => <p set:html={ph(p)} />)}
+        </div>
+        <div class="soft">
+          {softSkills.map((s) => <span class="chip" set:html={ph(s)} />)}
+        </div>
+      </div>
+      <div>
+        <p class="eyebrow">Parcours scolaire</p>
+        <h2>Mon parcours</h2>
+        <ol class="timeline">
+          {
+            parcours.map((p) => (
+              <li class:list={{ now: p.enCours }}>
+                <span class="when" set:html={ph(p.periode)} />
+                <h3>{p.titre}</h3>
+                <p class="where" set:html={ph(p.lieu)} />
+                {p.detail && <p class="detail" set:html={ph(p.detail)} />}
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BTS SIO / SLAM ============ -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">La formation</p>
+          <h2>Le BTS SIO et l'option SLAM</h2>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <article class="card info-card">
+          <span class="badge-big">SIO</span>
+          <h3>BTS Services Informatiques aux Organisations</h3>
+          <p>
+            Un diplôme de niveau bac+2 préparé en deux ans, qui forme des techniciens supérieurs capables de
+            répondre aux besoins informatiques des organisations : support aux utilisateurs, mise à disposition de
+            services, gestion du patrimoine informatique et cybersécurité.
+          </p>
+          <p>
+            La formation alterne enseignements, ateliers de professionnalisation
+            et <strong>stages en entreprise</strong>.
+            Elle propose deux options : <strong>SISR</strong> (infrastructures, systèmes et réseaux)
+            et <strong>SLAM</strong> (développement).
+          </p>
+        </article>
+        <article class="card info-card slam">
+          <span class="badge-big">SLAM</span>
+          <h3>Solutions Logicielles et Applications Métiers</h3>
+          <p>
+            L'option orientée <strong>développement</strong> : concevoir, développer, tester et maintenir des
+            applications (web, mobiles, bureautiques) qui répondent aux besoins métiers d'une organisation.
+          </p>
+          <ul class="checks">
+            <li><Icon name="check" size={16} /> Conception et développement d'applications</li>
+            <li><Icon name="check" size={16} /> Bases de données et gestion des données</li>
+            <li><Icon name="check" size={16} /> Maintenance corrective et évolutive</li>
+            <li><Icon name="check" size={16} /> Travail en mode projet et versionnement</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ COMPÉTENCES TECHNIQUES ============ -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Compétences</p>
+          <h2>Technologies que j'ai utilisées</h2>
+        </div>
+        <p>Langages, frameworks et outils mis en œuvre dans mes projets de formation et en stage.</p>
+      </div>
+      <div class="skills">
+        {
+          competencesTechniques.map((g) => (
+            <div class="card skill-group">
+              <h3>{g.domaine}</h3>
+              <div class="skill-list">
+                {g.items.map((t) => (
+                  <TechBadge name={t} size="md" />
+                ))}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SYNTHÈSE RÉFÉRENTIEL ============ -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Référentiel BTS SIO</p>
+          <h2>Tableau de synthèse des compétences</h2>
+        </div>
+        <p>
+          Correspondance entre mes réalisations et les compétences des blocs 1 et 2 du référentiel. Le tableau se
+          met à jour automatiquement à chaque nouveau projet.
+        </p>
+      </div>
+      <CompetenceMatrix projets={projets} />
+    </div>
+  </section>
+
+  <!-- ============ OBJECTIFS ============ -->
+  <section class="section">
+    <div class="container">
+      <div class="goals">
+        <div class="goals-head">
+          <p class="eyebrow light">Projet professionnel</p>
+          <h2>Mes objectifs</h2>
+        </div>
+        <div class="goal">
+          <span class="goal-k">Court terme</span>
+          <p set:html={ph(profil.objectifs.court)} />
+        </div>
+        <div class="goal">
+          <span class="goal-k">Long terme</span>
+          <p set:html={ph(profil.objectifs.long)} />
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* HERO */
+  .hero {
+    position: relative;
+    padding: clamp(3.5rem, 8vw, 6.5rem) 0 clamp(3rem, 6vw, 5rem);
+    background:
+      radial-gradient(900px 420px at 85% 0%, rgba(99, 102, 241, 0.14), transparent 70%),
+      radial-gradient(700px 360px at 0% 100%, rgba(20, 184, 166, 0.08), transparent 70%),
+      linear-gradient(to bottom, #fff, var(--bg));
+    border-bottom: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(11, 18, 32, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(11, 18, 32, 0.045) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse 70% 70% at 70% 30%, #000 20%, transparent 75%);
+    pointer-events: none;
+  }
+  .hero-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: center;
+  }
+  .hero h1 {
+    font-size: clamp(2.6rem, 6vw, 4.4rem);
+    margin-bottom: 1.25rem;
+  }
+  .role {
+    display: block;
+    margin-top: 0.6rem;
+    font-size: clamp(1.15rem, 2vw, 1.5rem);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--accent);
+    font-family: var(--mono);
+  }
+  .role::before {
+    content: '// ';
+    color: var(--faint);
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+  .profile {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    padding: 1.4rem;
+  }
+  .photo {
+    aspect-ratio: 5 / 4;
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 1.2rem;
+  }
+  .photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .photo-ph {
+    height: 100%;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 0.9rem;
+    background:
+      radial-gradient(circle at 30% 20%, rgba(165, 180, 252, 0.5), transparent 60%),
+      linear-gradient(135deg, #1e1b4b, #0b1220);
+    border: 1px dashed var(--ph-line);
+    border-radius: var(--radius);
+  }
+  .init {
+    font: 700 3.2rem/1 var(--mono);
+    color: #fff;
+    letter-spacing: -0.04em;
+  }
+  .id {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+  }
+  .id div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.9rem;
+  }
+  .id dt {
+    color: var(--faint);
+  }
+  .id dd {
+    margin: 0;
+    font-weight: 600;
+    color: var(--ink);
+    text-align: right;
+  }
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-top: 0.9rem;
+    font-size: 0.86rem;
+  }
+  .contact > * {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--muted);
+  }
+  .contact a {
+    text-decoration: none;
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* TUILES */
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+  }
+  .tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 1.6rem;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+    text-decoration: none;
+    color: var(--text);
+    overflow: hidden;
+    transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), border-color 0.3s;
+  }
+  .tile:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--accent-line);
+    color: var(--text);
+  }
+  .tile-n {
+    position: absolute;
+    right: 1.2rem;
+    top: 0.6rem;
+    font: 700 3.6rem/1 var(--mono);
+    color: var(--bg);
+    letter-spacing: -0.05em;
+    transition: color 0.3s;
+  }
+  .tile:hover .tile-n {
+    color: var(--accent-soft);
+  }
+  .tile-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: var(--ink);
+    color: #fff;
+    margin-bottom: 0.9rem;
+  }
+  .tile:nth-child(3) .tile-icon {
+    background: var(--stage);
+  }
+  .tile h3 {
+    font-size: 1.3rem;
+    margin: 0;
+  }
+  .tile p {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin: 0 0 1rem;
+  }
+  .tile-foot {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--accent);
+  }
+  .tile-foot :global(svg) {
+    transition: transform 0.25s var(--ease);
+  }
+  .tile:hover .tile-foot :global(svg) {
+    transform: translateX(4px);
+  }
+
+  /* À PROPOS */
+  .two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2rem, 6vw, 5rem);
+  }
+  .soft {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 1rem;
+  }
+  .timeline {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0 0 0 1.6rem;
+    border-left: 2px solid var(--line);
+    display: grid;
+    gap: 1.6rem;
+  }
+  .timeline li {
+    position: relative;
+  }
+  .timeline li::before {
+    content: '';
+    position: absolute;
+    left: calc(-1.6rem - 7px);
+    top: 0.3rem;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--line-strong);
+  }
+  .timeline li.now::before {
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 5px var(--accent-soft);
+  }
+  .when {
+    font: 500 0.8rem/1 var(--mono);
+    color: var(--accent);
+  }
+  .timeline h3 {
+    margin: 0.45rem 0 0.15rem;
+  }
+  .where {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--ink);
+  }
+  .detail {
+    margin: 0.3rem 0 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  /* FORMATION */
+  .info-card {
+    position: relative;
+    padding: 1.8rem;
+    overflow: hidden;
+  }
+  .info-card h3 {
+    font-size: 1.2rem;
+    max-width: 26ch;
+  }
+  .info-card p {
+    color: var(--muted);
+    font-size: 0.97rem;
+  }
+  .badge-big {
+    display: inline-block;
+    font: 700 0.8rem/1 var(--mono);
+    letter-spacing: 0.08em;
+    padding: 0.45rem 0.7rem;
+    border-radius: 8px;
+    background: var(--ink);
+    color: #fff;
+    margin-bottom: 1.1rem;
+  }
+  .slam .badge-big {
+    background: var(--accent);
+  }
+  .checks {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.5rem;
+    font-size: 0.95rem;
+    color: var(--ink);
+  }
+  .checks li {
+    display: flex;
+    gap: 0.55rem;
+    align-items: center;
+  }
+  .checks :global(svg) {
+    color: var(--accent);
+    flex: none;
+  }
+
+  /* COMPÉTENCES */
+  .skills {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 1.25rem;
+  }
+  .skill-group {
+    padding: 1.4rem;
+  }
+  .skill-group h3 {
+    font: 600 0.78rem/1 var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--faint);
+    margin-bottom: 1rem;
+  }
+  .skill-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  /* OBJECTIFS */
+  .goals {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 1.2fr;
+    gap: 2rem;
+    padding: clamp(1.8rem, 4vw, 2.8rem);
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(600px 260px at 100% 0%, rgba(129, 140, 248, 0.25), transparent 70%),
+      var(--ink);
+    color: #cfd5e1;
+  }
+  .goals h2 {
+    color: #fff;
+    margin: 0;
+  }
+  .eyebrow.light {
+    color: #a5b4fc;
+  }
+  .goal {
+    padding-left: 1.4rem;
+    border-left: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .goal-k {
+    font: 600 0.76rem/1 var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #a5b4fc;
+  }
+  .goal p {
+    margin: 0.7rem 0 0;
+    color: #e5e8ef;
+  }
+  .goal :global(mark.ph) {
+    background: rgba(242, 200, 121, 0.14);
+    color: #f8d58e;
+  }
+
+  @media (max-width: 960px) {
+    .hero-grid,
+    .two {
+      grid-template-columns: 1fr;
+    }
+    .profile {
+      max-width: 460px;
+    }
+    .tiles {
+      grid-template-columns: 1fr;
+    }
+    .goals {
+      grid-template-columns: 1fr;
+    }
+    .goal {
+      padding-left: 0;
+      border-left: 0;
+      padding-top: 1.2rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+  }
+</style>
