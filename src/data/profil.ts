@@ -11,7 +11,7 @@ export const profil = {
   initiales: 'RB',
   option: 'SLAM',
   session: '2027',
-  etablissement: 'Lycée Victor et Hélène Basch [à vérifier]',
+  etablissement: 'Lycée Victor et Hélène Basch',
 
   /** Années scolaires du BTS (affichées dans le parcours de professionnalisation). */
   annees: {

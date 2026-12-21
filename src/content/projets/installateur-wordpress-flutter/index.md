@@ -6,7 +6,7 @@ cadre: stage
 stage: etayage
 type: Professionnel — en équipe
 categorie: Application
-date: "[Période — ex. juin 2026]"
+date: Mai – juin 2026
 ordre: 2
 couverture: ./images/page-bp-com-partie-1.png
 couvertureAlt: Formulaire Flutter de création d'une offre WordPress

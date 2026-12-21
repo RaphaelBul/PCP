@@ -43,6 +43,16 @@ const TECHS: Record<string, TechDef> = {
   GitHub: { icon: 'siGithub', color: '181717', categorie: 'Outil' },
   GitLab: { icon: 'siGitlab', categorie: 'Outil' },
   'Visual Studio Code': { color: '007ACC', categorie: 'Outil' },
+  Bootstrap: { icon: 'siBootstrap', categorie: 'Framework' },
+  Vite: { icon: 'siVite', categorie: 'Outil' },
+  Symfony: { icon: 'siSymfony', color: '000000', categorie: 'Framework' },
+  Doctrine: { icon: 'siDoctrine', categorie: 'Framework' },
+  MariaDB: { icon: 'siMariadb', color: '003545', categorie: 'Données' },
+  Apache: { icon: 'siApache', categorie: 'Infrastructure' },
+  Linux: { icon: 'siLinux', color: '1F2937', categorie: 'Infrastructure' },
+  'VMware vSphere': { icon: 'siVmware', color: '607078', categorie: 'Infrastructure' },
+  'Talend API Tester': { icon: 'siTalend', categorie: 'Outil' },
+  'draw.io': { icon: 'siDiagramsdotnet', categorie: 'Outil' },
 };
 
 export type Tech = {

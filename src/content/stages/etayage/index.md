@@ -3,9 +3,9 @@ entreprise: Etayage
 resume: Entreprise à mission qui fournit des solutions numériques hébergées (hébergement d'applications, gestion de clouds, déploiements sur mesure) et professionnalise des étudiants.
 annee: 1
 secteur: Services numériques — hébergement et cloud
-lieu: "[Ville]"
-dates: "[Date de début] – [Date de fin]"
-duree: "[Nombre] semaines"
+lieu: Rennes
+dates: 18 mai – 26 juin 2026
+duree: 6 semaines
 tuteur: "[Prénom NOM], tuteur de stage"
 ordre: 1
 couverture: ./images/architecture-etayage.png

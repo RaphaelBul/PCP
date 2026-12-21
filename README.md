@@ -34,9 +34,9 @@ Tout texte écrit **entre crochets** — par exemple `[Ville]` ou `[à vérifier
 
 ## Ajouter un projet
 
-1. Dupliquez le dossier `src/content/projets/projet-2e-annee-exemple/` et renommez-le (le nom du dossier devient l'adresse de la page : `/projets/<nom-du-dossier>/`).
+1. Dupliquez le dossier `src/content/projets/projet-2e-annee-exemple/` (modèle masqué du site par `brouillon: true`) et renommez-le (le nom du dossier devient l'adresse de la page : `/projets/<nom-du-dossier>/`).
 2. Déposez les images dans son sous-dossier `images/`.
-3. Complétez `index.md` :
+3. Complétez `index.md` en passant `brouillon: false` :
 
 ```yaml
 ---
@@ -91,7 +91,7 @@ Le tableau de la page d'accueil est généré automatiquement à partir des proj
 
 ## Ajouter un stage
 
-Créez `src/content/stages/<nom>/index.md` (modèle : `stage-2e-annee`). Pour détailler une mission, créez un projet avec `cadre: stage` et `stage: <nom>` : il apparaîtra automatiquement sur la page du stage et sur la page de l'année.
+Créez `src/content/stages/<nom>/index.md` (modèle : `etayage-2e-annee`). Pour détailler une mission, créez un projet avec `cadre: stage` et `stage: <nom>` : il apparaîtra automatiquement sur la page du stage et sur la page de l'année.
 
 ## Déploiement GitHub Pages
 

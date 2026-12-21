@@ -3,7 +3,7 @@ titre: Générateur de données clients pour Odoo
 resume: Deux scripts Python qui génèrent des clients fictifs (particuliers et sociétés) au format CSV pour alimenter le PGI Odoo utilisé en cours, dans le respect du RGPD.
 annee: 1
 cadre: formation
-type: Individuel [à vérifier]
+type: En binôme — avec Romain Chatellier
 categorie: Script / outil
 date: "[Mois et année de réalisation]"
 ordre: 1
@@ -62,7 +62,7 @@ Le lycée utilise le **PGI (progiciel de gestion intégré) Odoo** dans les cour
 
 Utiliser de vraies données personnelles n'est pas envisageable : le **RGPD** l'interdit. Il fallait donc un outil capable de produire, à la demande, des clients **entièrement fictifs** mais crédibles, directement importables dans Odoo.
 
-Ce projet a été réalisé dans le cadre de l'atelier de professionnalisation **AP2-1**.
+Ce projet a été réalisé dans le cadre de l'atelier de professionnalisation **AP2-1**, en binôme avec **Romain Chatellier** (option SISR), qui gérait la partie réseau. Je me suis chargé de la partie développement.
 
 ## Objectifs
 

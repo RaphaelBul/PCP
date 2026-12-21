@@ -32,7 +32,7 @@ for (const p of realisations) {
 const competences = [...comp.entries()].sort(([a], [b]) => a.localeCompare(b));
 ---
 
-<BaseLayout title={`Stage — ${d.entreprise.replace(/[\[\]]/g, '')}`} description={d.resume} section="/stages/">
+<BaseLayout title={`Stage de ${anneeLabel(d.annee)} — ${d.entreprise.replace(/[\[\]]/g, '')}`} description={d.resume} section="/stages/">
   <header class="s-hero">
     <div class="container">
       <nav class="crumbs" aria-label="Fil d'Ariane">

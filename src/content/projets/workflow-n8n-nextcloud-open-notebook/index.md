@@ -6,7 +6,7 @@ cadre: stage
 stage: etayage
 type: Professionnel — individuel
 categorie: Automatisation
-date: "[Période — ex. mai 2026]"
+date: Mai – juin 2026
 ordre: 1
 couverture: ./images/workflow-n8n-partie-3.png
 couvertureAlt: Partie du workflow n8n avec un routage selon le type de fichier

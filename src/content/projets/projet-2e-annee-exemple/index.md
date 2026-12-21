@@ -12,6 +12,7 @@ categorie: "[Application web / Application mobile / API / Script…]"
 date: "[Mois et année]"
 ordre: 1
 aCompleter: true
+brouillon: true
 technologies:
   - "[Technologie 1]"
   - "[Technologie 2]"
