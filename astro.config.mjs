@@ -3,17 +3,17 @@ import { defineConfig } from 'astro/config';
 import rehypePlaceholders from './plugins/rehype-placeholders.mjs';
 
 /**
- * Configuration pensée pour GitLab Pages.
+ * Configuration pensée pour GitHub Pages.
  *
- * - GitLab Pages publie le dossier `public/` : on y écrit donc le build (outDir)
- *   et on range les fichiers statiques bruts dans `static/` (publicDir).
- * - Le site est servi sous un sous-chemin (ex. https://pseudo.gitlab.io/pcp/).
- *   Ce sous-chemin est fourni par la CI via la variable BASE_PATH
- *   (voir .gitlab-ci.yml). En local, il vaut "/".
+ * - Le build est écrit dans `public/` (outDir) ; les fichiers statiques bruts
+ *   sont rangés dans `static/` (publicDir).
+ * - Le site est servi sous un sous-chemin (https://raphaelbul.github.io/PCP/).
+ *   Ce sous-chemin est fourni par le workflow GitHub Actions via BASE_PATH
+ *   (voir .github/workflows/deploy.yml). En local, il vaut "/".
  * - SITE_URL sert aux balises canoniques / Open Graph.
  */
 const base = process.env.BASE_PATH ?? '/';
-const site = process.env.SITE_URL ?? 'https://example.gitlab.io';
+const site = process.env.SITE_URL ?? 'https://raphaelbul.github.io';
 
 export default defineConfig({
   site,

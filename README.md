@@ -1,6 +1,6 @@
 # Portfolio de compétences (PCP) — BTS SIO SLAM
 
-Site statique de présentation de mes projets de BTS SIO (option SLAM), construit avec [Astro](https://astro.build) et déployé sur **GitLab Pages**.
+Site statique de présentation de mes projets de BTS SIO (option SLAM), construit avec [Astro](https://astro.build) et déployé sur **GitHub Pages** : https://raphaelbul.github.io/PCP/
 
 - **Présentation** : profil, parcours, BTS SIO / SLAM, compétences techniques, tableau de synthèse du référentiel, objectifs.
 - **Première année / Deuxième année** : projets sous forme de cartes, chacun avec sa page détaillée.
@@ -89,18 +89,19 @@ Les codes de compétences possibles sont `B1.1` à `B1.6` et `B2.1` à `B2.3` (v
 
 Créez `src/content/stages/<nom>/index.md` (modèle : `stage-2e-annee`). Pour détailler une mission, créez un projet avec `cadre: stage` et `stage: <nom>` : il apparaîtra automatiquement sur la page du stage et sur la page de l'année.
 
-## Déploiement GitLab Pages
+## Déploiement GitHub Pages
 
-Le fichier `.gitlab-ci.yml` construit le site à chaque push sur la branche par défaut et publie le dossier `public/`.
+Le workflow `.github/workflows/deploy.yml` compile le site et le publie à chaque push sur `main`.
 
-- Le site est servi sous `https://<groupe>.gitlab.io/<projet>/`. La CI transmet ce sous-chemin à Astro via `BASE_PATH` ; tous les liens internes passent par la fonction `url()` (`src/lib/utils.ts`), ils restent donc valides.
-- Si le projet s'appelle `<groupe>.gitlab.io` (site racine), remplacez `BASE_PATH` par `"/"` dans `.gitlab-ci.yml`.
-- Pour un domaine personnalisé, adaptez `SITE_URL` et `BASE_PATH`.
+**Réglage à faire une seule fois** : dans le dépôt GitHub, *Settings → Pages → Build and deployment → Source* : choisir **GitHub Actions**.
 
-Tester localement le rendu « comme sur GitLab » :
+- Le site est servi sous `https://raphaelbul.github.io/PCP/`. Le workflow transmet ce sous-chemin à Astro via `BASE_PATH` ; tous les liens internes passent par la fonction `url()` (`src/lib/utils.ts`), ils restent donc valides. Attention : le sous-chemin respecte la casse du nom du dépôt (`/PCP/`).
+- L'avancement de chaque déploiement est visible dans l'onglet **Actions** du dépôt.
+
+Tester localement le rendu « comme sur GitHub Pages » :
 
 ```bash
-BASE_PATH=/pcp/ npm run build
+BASE_PATH=/PCP/ npm run build && npm run preview
 ```
 
 ## Organisation du code

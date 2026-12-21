@@ -1,8 +1,8 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 
 /**
- * Construit un lien interne qui respecte le sous-chemin de GitLab Pages.
- * url('/stages/') → '/pcp/stages/' si le site est servi sous /pcp/.
+ * Construit un lien interne qui respecte le sous-chemin de GitHub Pages.
+ * url('/stages/') → '/PCP/stages/' si le site est servi sous /PCP/.
  * Toujours utiliser cette fonction pour les liens internes.
  */
 export function url(path = '/'): string {
