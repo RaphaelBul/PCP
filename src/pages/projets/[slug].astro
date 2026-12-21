@@ -1,0 +1,616 @@
+---
+import { render } from 'astro:content';
+import { getEntry } from 'astro:content';
+import { getImage } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Cover from '../../components/Cover.astro';
+import TechBadge from '../../components/TechBadge.astro';
+import Gallery from '../../components/Gallery.astro';
+import CompetenceList from '../../components/CompetenceList.astro';
+import Icon from '../../components/Icon.astro';
+import { getProjets, url, ph, anneeLabel, anneeUrl, type Projet } from '../../lib/utils';
+import { getTech } from '../../data/technologies';
+
+export async function getStaticPaths() {
+  const projets = await getProjets();
+  return projets.map((projet) => {
+    // Projets « voisins » (même année, même cadre) pour la navigation précédent / suivant
+    const siblings = projets.filter((p) => p.data.annee === projet.data.annee && p.data.cadre === projet.data.cadre);
+    const i = siblings.findIndex((p) => p.id === projet.id);
+    return {
+      params: { slug: projet.id },
+      props: { projet, prev: siblings[i - 1], next: siblings[i + 1] },
+    };
+  });
+}
+
+interface Props {
+  projet: Projet;
+  prev?: Projet;
+  next?: Projet;
+}
+const { projet, prev, next } = Astro.props;
+const d = projet.data;
+const { Content, headings } = await render(projet);
+const stage = d.stage ? await getEntry(d.stage) : undefined;
+const isStage = d.cadre === 'stage';
+
+const parent = isStage && stage
+  ? { label: 'Stages', href: '/stages/' }
+  : { label: d.annee === 1 ? 'Première année' : 'Deuxième année', href: anneeUrl(d.annee) };
+const section = isStage ? '/stages/' : anneeUrl(d.annee);
+
+// Sommaire : titres du texte + sections générées
+const toc = [
+  ...headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.slug, text: h.text })),
+  ...(d.technologies.length ? [{ slug: 'technologies', text: 'Technologies et outils' }] : []),
+  ...(d.galerie.length ? [{ slug: 'illustrations', text: 'Illustrations' }] : []),
+  ...(d.competences.length ? [{ slug: 'competences', text: 'Compétences mobilisées' }] : []),
+  ...(d.bilan ? [{ slug: 'bilan', text: 'Bilan personnel' }] : []),
+];
+
+// Technologies groupées par catégorie
+const techGroups = Object.entries(
+  d.technologies.reduce<Record<string, string[]>>((acc, t) => {
+    const c = getTech(t).categorie;
+    (acc[c] ??= []).push(t);
+    return acc;
+  }, {}),
+);
+
+const og = d.couverture ? (await getImage({ src: d.couverture, width: 1200, format: 'png' })).src : undefined;
+const liens = d.liens;
+---
+
+<BaseLayout title={d.titre.replace(/[\[\]]/g, '')} description={d.resume} section={section} image={og}>
+  <article>
+    <header class="p-hero">
+      <div class="container">
+        <nav class="crumbs" aria-label="Fil d'Ariane">
+          <a href={url('/')}>Accueil</a>
+          <span aria-hidden="true">/</span>
+          <a href={url(parent.href)}>{parent.label}</a>
+          {
+            stage && (
+              <>
+                <span aria-hidden="true">/</span>
+                <a href={url(`/stages/${stage.id}/`)} set:html={ph(stage.data.entreprise)} />
+              </>
+            )
+          }
+        </nav>
+
+        <div class="hero-grid">
+          <div class="hero-text reveal">
+            <div class="chips">
+              <span class:list={['chip', isStage ? 'chip-stage' : 'chip-accent']}>
+                {isStage ? 'Projet de stage' : 'Projet de formation'}
+              </span>
+              <span class="chip" set:html={ph(d.categorie)} />
+              {d.aCompleter && <span class="chip chip-todo">À compléter</span>}
+            </div>
+            <h1 set:html={ph(d.titre)} />
+            <p class="lead" set:html={ph(d.resume)} />
+
+            <dl class="facts">
+              <div>
+                <dt><Icon name="calendar" size={16} /> Date</dt>
+                <dd set:html={ph(d.date)} />
+              </div>
+              <div>
+                <dt><Icon name="graduation" size={16} /> Formation</dt>
+                <dd>BTS SIO · {anneeLabel(d.annee)}</dd>
+              </div>
+              <div>
+                <dt><Icon name="users" size={16} /> Type</dt>
+                <dd set:html={ph(d.type)} />
+              </div>
+              {
+                stage && (
+                  <div>
+                    <dt>
+                      <Icon name="building" size={16} /> Entreprise
+                    </dt>
+                    <dd>
+                      <a href={url(`/stages/${stage.id}/`)} set:html={ph(stage.data.entreprise)} />
+                    </dd>
+                  </div>
+                )
+              }
+            </dl>
+          </div>
+          <div class="hero-visual reveal reveal-2">
+            <Cover
+              src={d.couverture}
+              alt={d.couvertureAlt}
+              title={d.titre}
+              label={projet.id}
+              technologies={d.technologies}
+              variant="hero"
+              tone={isStage ? 'stage' : 'accent'}
+              eager
+            />
+          </div>
+        </div>
+
+        {
+          d.pointsCles.length > 0 && (
+            <ul class="keypoints reveal reveal-3">
+              {d.pointsCles.map((k) => (
+                <li>
+                  <Icon name="check" size={16} />
+                  <span set:html={ph(k)} />
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+    </header>
+
+    <div class="container layout">
+      <aside class="aside no-print" aria-label="Sommaire du projet">
+        <div class="aside-box">
+          <p class="aside-title">Sommaire</p>
+          <ol class="toc">
+            {
+              toc.map((t, i) => (
+                <li>
+                  <a href={`#${t.slug}`}>
+                    <span class="n">{String(i + 1).padStart(2, '0')}</span>
+                    {t.text.replace(/[\[\]]/g, '')}
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+        {
+          d.technologies.length > 0 && (
+            <div class="aside-box">
+              <p class="aside-title">Stack</p>
+              <div class="aside-techs">
+                {d.technologies.map((t) => (
+                  <TechBadge name={t} />
+                ))}
+              </div>
+            </div>
+          )
+        }
+      </aside>
+
+      <div class="main">
+        <div class="prose">
+          <Content />
+        </div>
+
+        {
+          d.technologies.length > 0 && (
+            <section id="technologies" class="block">
+              <h2 class="block-title">Technologies et outils</h2>
+              <div class="tech-groups">
+                {techGroups.map(([cat, list]) => (
+                  <div class="tech-group">
+                    <p class="tg-title">{cat}</p>
+                    <div class="tg-list">
+                      {list.map((t) => (
+                        <TechBadge name={t} size="md" />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )
+        }
+
+        {
+          d.galerie.length > 0 && (
+            <section id="illustrations" class="block">
+              <h2 class="block-title">Illustrations</h2>
+              <p class="hint">
+                <Icon name="zoom" size={15} /> Cliquez sur une image pour l'agrandir. Flèches ← → pour naviguer.
+              </p>
+              <Gallery items={d.galerie} group={projet.id} />
+            </section>
+          )
+        }
+
+        {
+          d.competences.length > 0 && (
+            <section id="competences" class="block">
+              <h2 class="block-title">Compétences mobilisées</h2>
+              <p class="hint">Compétences du référentiel BTS SIO mises en œuvre dans ce projet.</p>
+              <CompetenceList items={d.competences} />
+            </section>
+          )
+        }
+
+        {
+          d.bilan && (
+            <section id="bilan" class="block">
+              <h2 class="block-title">Bilan personnel</h2>
+              <div class="bilan">
+                <Icon name="sparkles" size={22} />
+                <p set:html={ph(d.bilan)} />
+              </div>
+            </section>
+          )
+        }
+
+        {
+          liens.length > 0 && (
+            <section class="block">
+              <h2 class="block-title small">Liens et documents</h2>
+              <ul class="links">
+                {liens.map((l) => (
+                  <li>
+                    <a href={l.url} rel={l.url.startsWith('http') ? 'noopener' : undefined}>
+                      <Icon name="link" size={16} />
+                      <span set:html={ph(l.label)} />
+                      {l.url.startsWith('http') && <Icon name="arrowUpRight" size={14} />}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        <nav class="pager no-print" aria-label="Projets précédent et suivant">
+          {
+            prev ? (
+              <a href={url(`/projets/${prev.id}/`)} class="pg prev">
+                <span class="pg-label">
+                  <Icon name="arrowLeft" size={15} /> Projet précédent
+                </span>
+                <span class="pg-title" set:html={ph(prev.data.titre)} />
+              </a>
+            ) : (
+              <span />
+            )
+          }
+          {
+            next ? (
+              <a href={url(`/projets/${next.id}/`)} class="pg next">
+                <span class="pg-label">
+                  Projet suivant <Icon name="arrowRight" size={15} />
+                </span>
+                <span class="pg-title" set:html={ph(next.data.titre)} />
+              </a>
+            ) : (
+              <a href={url(stage ? `/stages/${stage.id}/` : parent.href)} class="pg next">
+                <span class="pg-label">
+                  Retour <Icon name="arrowRight" size={15} />
+                </span>
+                <span class="pg-title" set:html={ph(stage ? stage.data.entreprise : parent.label)} />
+              </a>
+            )
+          }
+        </nav>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .p-hero {
+    padding: 2rem 0 3rem;
+    background:
+      radial-gradient(1100px 380px at 85% -10%, rgba(99, 102, 241, 0.1), transparent 70%),
+      linear-gradient(to bottom, #fff, var(--bg));
+    border-bottom: 1px solid var(--line);
+  }
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--faint);
+    margin-bottom: 2rem;
+  }
+  .crumbs a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .crumbs a:hover {
+    color: var(--accent);
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1.1rem;
+  }
+  h1 {
+    font-size: clamp(2rem, 3.6vw, 2.9rem);
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 0.9rem 1.5rem;
+    margin: 1.8rem 0 0;
+    padding: 1.2rem 1.3rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .facts dt {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font: 500 0.74rem/1 var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--faint);
+    margin-bottom: 0.4rem;
+  }
+  .facts dd {
+    margin: 0;
+    font-weight: 600;
+    color: var(--ink);
+    font-size: 0.95rem;
+  }
+  .keypoints {
+    list-style: none;
+    padding: 0;
+    margin: 2.2rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 0.75rem;
+  }
+  .keypoints li {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    font-size: 0.93rem;
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 0.8rem 1rem;
+  }
+  .keypoints :global(svg) {
+    flex: none;
+    margin-top: 0.25rem;
+    color: var(--accent);
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    padding-top: 3.5rem;
+  }
+  .aside {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+    align-self: start;
+    display: grid;
+    gap: 1.25rem;
+  }
+  .aside-box {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.1rem 1rem;
+  }
+  .aside-title {
+    font: 600 0.74rem/1 var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--faint);
+    margin: 0 0 0.8rem;
+  }
+  .toc {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.1rem;
+  }
+  .toc a {
+    display: flex;
+    gap: 0.6rem;
+    padding: 0.38rem 0.5rem;
+    border-radius: 8px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    line-height: 1.35;
+    transition: background 0.2s, color 0.2s;
+  }
+  .toc a:hover,
+  .toc a.current {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+  .toc .n {
+    font: 500 0.75rem/1.6 var(--mono);
+    color: var(--faint);
+  }
+  .toc a.current .n {
+    color: var(--accent);
+  }
+  .aside-techs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .main {
+    min-width: 0;
+  }
+  .block {
+    margin-top: 3.5rem;
+  }
+  .block-title {
+    font-size: 1.45rem;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+  .block-title::before {
+    content: '';
+    width: 6px;
+    height: 1.1em;
+    border-radius: 3px;
+    background: var(--accent);
+  }
+  .block-title.small {
+    font-size: 1.15rem;
+  }
+  .hint {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--faint);
+    font-size: 0.88rem;
+    margin: -0.2rem 0 1.25rem;
+  }
+  .tech-groups {
+    display: grid;
+    gap: 1.1rem;
+  }
+  .tg-title {
+    font: 500 0.75rem/1 var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--faint);
+    margin: 0 0 0.6rem;
+  }
+  .tg-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .bilan {
+    display: flex;
+    gap: 1rem;
+    padding: 1.4rem 1.5rem;
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, var(--accent-soft), #f5f3ff);
+    border: 1px solid var(--accent-line);
+    color: var(--ink);
+  }
+  .bilan :global(svg) {
+    flex: none;
+    color: var(--accent);
+    margin-top: 0.15rem;
+  }
+  .bilan p {
+    margin: 0;
+    font-size: 1.02rem;
+  }
+  .links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    text-decoration: none;
+    font-size: 0.9rem;
+    color: var(--ink);
+  }
+  .links a:hover {
+    border-color: var(--accent-line);
+    color: var(--accent);
+  }
+
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+  .pg {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1rem 1.2rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    text-decoration: none;
+    transition: border-color 0.2s, transform 0.25s var(--ease);
+  }
+  .pg:hover {
+    border-color: var(--accent-line);
+    transform: translateY(-2px);
+  }
+  .pg.next {
+    text-align: right;
+    align-items: flex-end;
+  }
+  .pg-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+    color: var(--faint);
+  }
+  .pg-title {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  @media (max-width: 980px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+    }
+    .layout {
+      grid-template-columns: 1fr;
+      padding-top: 2.5rem;
+    }
+    .aside {
+      position: static;
+    }
+    .aside-box:nth-child(2) {
+      display: none;
+    }
+  }
+  @media (max-width: 600px) {
+    .pager {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  // Met en évidence la section en cours de lecture dans le sommaire
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
+  const targets = links
+    .map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))))
+    .filter((el): el is HTMLElement => !!el);
+  if ('IntersectionObserver' in window && targets.length) {
+    const obs = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            links.forEach((a) => a.classList.toggle('current', a.hash === `#${e.target.id}`));
+          }
+        }
+      },
+      { rootMargin: '-20% 0px -70% 0px' },
+    );
+    targets.forEach((t) => obs.observe(t));
+  }
+</script>

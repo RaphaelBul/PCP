@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { url } from '../lib/utils';
+---
+
+<BaseLayout title="Page introuvable">
+  <section class="section">
+    <div class="container nf">
+      <p class="code">404</p>
+      <h1>Cette page n'existe pas</h1>
+      <p class="lead">Le lien est peut-être incorrect, ou la page a été déplacée.</p>
+      <a class="btn btn-primary" href={url('/')}><Icon name="arrowLeft" size={17} /> Retour à l'accueil</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf {
+    text-align: center;
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    padding-block: 3rem;
+  }
+  .code {
+    font: 700 5rem/1 var(--mono);
+    color: var(--accent);
+    letter-spacing: -0.05em;
+    margin: 0;
+  }
+</style>

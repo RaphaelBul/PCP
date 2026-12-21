@@ -1,0 +1,8 @@
+# Build Astro (publié par GitLab Pages)
+public/
+.astro/
+node_modules/
+npm-debug.log*
+.DS_Store
+.vscode/*
+!.vscode/extensions.json

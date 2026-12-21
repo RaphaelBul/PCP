@@ -1,0 +1,174 @@
+---
+/**
+ * Visionneuse d'images : tout lien portant l'attribut [data-lightbox] s'ouvre
+ * en grand. Les liens d'un même groupe (data-lightbox="nom") sont parcourables
+ * avec ← / →. Sans JavaScript, le lien ouvre simplement l'image.
+ */
+import Icon from './Icon.astro';
+---
+
+<dialog class="lightbox" aria-label="Visionneuse d'images">
+  <div class="lb-top">
+    <span class="lb-count" aria-live="polite"></span>
+    <button class="lb-btn lb-close" type="button" aria-label="Fermer (Échap)"><Icon name="close" size={22} /></button>
+  </div>
+  <figure class="lb-figure">
+    <img class="lb-img" alt="" />
+    <figcaption class="lb-caption"></figcaption>
+  </figure>
+  <button class="lb-btn lb-nav lb-prev" type="button" aria-label="Image précédente"><Icon name="arrowLeft" size={22} /></button>
+  <button class="lb-btn lb-nav lb-next" type="button" aria-label="Image suivante"><Icon name="arrowRight" size={22} /></button>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('dialog.lightbox')!;
+  const img = dialog.querySelector<HTMLImageElement>('.lb-img')!;
+  const caption = dialog.querySelector<HTMLElement>('.lb-caption')!;
+  const count = dialog.querySelector<HTMLElement>('.lb-count')!;
+  const prev = dialog.querySelector<HTMLButtonElement>('.lb-prev')!;
+  const next = dialog.querySelector<HTMLButtonElement>('.lb-next')!;
+  let group: HTMLAnchorElement[] = [];
+  let index = 0;
+
+  function show(i: number) {
+    index = (i + group.length) % group.length;
+    const a = group[index];
+    img.src = a.href;
+    img.alt = a.dataset.alt ?? '';
+    caption.textContent = a.dataset.caption ?? '';
+    count.textContent = group.length > 1 ? `${index + 1} / ${group.length}` : '';
+    const multi = group.length > 1;
+    prev.hidden = !multi;
+    next.hidden = !multi;
+  }
+
+  document.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-lightbox]');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    group = [...document.querySelectorAll<HTMLAnchorElement>(`a[data-lightbox="${a.dataset.lightbox}"]`)];
+    show(group.indexOf(a));
+    dialog.showModal();
+    document.documentElement.style.overflow = 'hidden';
+  });
+
+  dialog.addEventListener('close', () => {
+    document.documentElement.style.overflow = '';
+    img.removeAttribute('src');
+  });
+  dialog.querySelector('.lb-close')!.addEventListener('click', () => dialog.close());
+  prev.addEventListener('click', () => show(index - 1));
+  next.addEventListener('click', () => show(index + 1));
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog || (e.target as HTMLElement).classList.contains('lb-figure')) dialog.close();
+  });
+  dialog.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') show(index - 1);
+    if (e.key === 'ArrowRight') show(index + 1);
+  });
+</script>
+
+<style>
+  .lightbox {
+    width: 100vw;
+    height: 100vh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgba(8, 12, 22, 0.94);
+    color: #fff;
+  }
+  .lightbox::backdrop {
+    background: transparent;
+  }
+  .lightbox[open] {
+    display: grid;
+    grid-template-rows: auto 1fr;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lightbox[open] {
+      animation: lbIn 0.22s ease-out;
+    }
+    @keyframes lbIn {
+      from {
+        opacity: 0;
+      }
+    }
+  }
+  .lb-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.25rem;
+  }
+  .lb-count {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    color: #aab3c5;
+  }
+  .lb-figure {
+    margin: 0;
+    padding: 0 5rem 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    min-height: 0;
+  }
+  .lb-img {
+    max-width: 100%;
+    max-height: calc(100vh - 10rem);
+    object-fit: contain;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.6);
+  }
+  .lb-caption {
+    max-width: 80ch;
+    text-align: center;
+    color: #d5dae4;
+    font-size: 0.95rem;
+  }
+  .lb-btn {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .lb-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+  }
+  .lb-nav {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .lb-prev {
+    left: 1.25rem;
+  }
+  .lb-next {
+    right: 1.25rem;
+  }
+  .lb-nav[hidden] {
+    display: none;
+  }
+  @media (max-width: 700px) {
+    .lb-figure {
+      padding: 0 0.75rem 5rem;
+    }
+    .lb-nav {
+      top: auto;
+      bottom: 1.25rem;
+      transform: none;
+    }
+  }
+</style>

@@ -1,0 +1,211 @@
+---
+import Icon from './Icon.astro';
+import { profil } from '../data/profil';
+import { url, isActive } from '../lib/utils';
+
+const current = Astro.url.pathname;
+const links = [
+  { href: '/', label: 'Présentation' },
+  { href: '/premiere-annee/', label: 'Première année' },
+  { href: '/deuxieme-annee/', label: 'Deuxième année' },
+  { href: '/stages/', label: 'Stages' },
+];
+interface Props {
+  /** Une page projet active l'onglet de son année (ou Stages). */
+  section?: string;
+}
+const { section } = Astro.props;
+---
+
+<header class="site-header">
+  <div class="container bar">
+    <a href={url('/')} class="brand" aria-label={`${profil.prenom} ${profil.nom} — accueil`}>
+      <span class="logo" aria-hidden="true">
+        <span class="lb">&lt;</span>{profil.initiales}<span class="lb">/&gt;</span>
+      </span>
+      <span class="brand-text">
+        <strong>{profil.prenom} {profil.nom}</strong>
+        <span>Portfolio · BTS SIO SLAM</span>
+      </span>
+    </a>
+
+    <button class="menu-toggle" aria-expanded="false" aria-controls="site-nav" type="button">
+      <span class="visually-hidden">Ouvrir le menu</span>
+      <Icon name="menu" size={22} class="i-open" />
+      <Icon name="close" size={22} class="i-close" />
+    </button>
+
+    <nav id="site-nav" class="nav" aria-label="Navigation principale">
+      <ul>
+        {
+          links.map((l) => {
+            const active = section ? section === l.href : isActive(current, l.href);
+            return (
+              <li>
+                <a href={url(l.href)} aria-current={active ? 'page' : undefined} class:list={{ active }}>
+                  {l.label}
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
+  const header = document.querySelector('.site-header');
+  toggle?.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!open));
+    header?.classList.toggle('open', !open);
+  });
+  const onScroll = () => header?.classList.toggle('scrolled', window.scrollY > 8);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(246, 247, 249, 0.82);
+    backdrop-filter: saturate(160%) blur(14px);
+    -webkit-backdrop-filter: saturate(160%) blur(14px);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.25s, background 0.25s;
+  }
+  .site-header:global(.scrolled) {
+    border-bottom-color: var(--line);
+    background: rgba(255, 255, 255, 0.88);
+  }
+  .bar {
+    height: var(--header-h);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    height: 38px;
+    padding: 0 0.6rem;
+    border-radius: 10px;
+    background: var(--ink);
+    color: #fff;
+    font: 700 0.88rem/1 var(--mono);
+    letter-spacing: -0.02em;
+  }
+  .lb {
+    color: #a5b4fc;
+    font-weight: 500;
+  }
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+  .brand-text strong {
+    font-size: 0.98rem;
+    letter-spacing: -0.01em;
+  }
+  .brand-text span {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+  .nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0.3rem;
+    display: flex;
+    gap: 0.2rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    box-shadow: var(--shadow-sm);
+  }
+  .nav a {
+    display: block;
+    padding: 0.46rem 0.95rem;
+    border-radius: 999px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 550;
+    transition: color 0.2s, background 0.2s;
+  }
+  .nav a:hover {
+    color: var(--ink);
+    background: var(--bg);
+  }
+  .nav a.active {
+    background: var(--ink);
+    color: #fff;
+  }
+  .menu-toggle {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .menu-toggle :global(.i-close) {
+    display: none;
+  }
+  .site-header:global(.open) .menu-toggle :global(.i-close) {
+    display: block;
+  }
+  .site-header:global(.open) .menu-toggle :global(.i-open) {
+    display: none;
+  }
+
+  @media (max-width: 860px) {
+    .menu-toggle {
+      display: grid;
+    }
+    .nav {
+      position: absolute;
+      top: var(--header-h);
+      left: 0;
+      right: 0;
+      padding: 0 1.25rem 1.25rem;
+      background: rgba(255, 255, 255, 0.98);
+      border-bottom: 1px solid var(--line);
+      display: none;
+    }
+    .site-header:global(.open) .nav {
+      display: block;
+    }
+    .nav ul {
+      flex-direction: column;
+      border-radius: var(--radius);
+      padding: 0.4rem;
+    }
+    .nav a {
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      font-size: 1rem;
+    }
+  }
+  @media (max-width: 420px) {
+    .brand-text span {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,395 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Cover from '../../components/Cover.astro';
+import TechBadge from '../../components/TechBadge.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import Gallery from '../../components/Gallery.astro';
+import Icon from '../../components/Icon.astro';
+import { COMPETENCES, type CompetenceCode } from '../../data/competences';
+import { getProjets, getStages, url, ph, anneeLabel, type Stage } from '../../lib/utils';
+
+export async function getStaticPaths() {
+  const stages = await getStages();
+  return stages.map((stage) => ({ params: { slug: stage.id }, props: { stage } }));
+}
+
+interface Props {
+  stage: Stage;
+}
+const { stage } = Astro.props;
+const d = stage.data;
+const { Content } = await render(stage);
+const realisations = await getProjets((p) => p.data.stage?.id === stage.id);
+
+// Compétences développées : agrégées depuis les réalisations du stage
+const comp = new Map<CompetenceCode, string[]>();
+for (const p of realisations) {
+  for (const c of p.data.competences) {
+    comp.set(c.code, [...(comp.get(c.code) ?? []), p.data.titre]);
+  }
+}
+const competences = [...comp.entries()].sort(([a], [b]) => a.localeCompare(b));
+---
+
+<BaseLayout title={`Stage — ${d.entreprise.replace(/[\[\]]/g, '')}`} description={d.resume} section="/stages/">
+  <header class="s-hero">
+    <div class="container">
+      <nav class="crumbs" aria-label="Fil d'Ariane">
+        <a href={url('/')}>Accueil</a><span aria-hidden="true">/</span><a href={url('/stages/')}>Stages</a>
+      </nav>
+      <div class="hero-grid">
+        <div class="reveal">
+          <div class="chips">
+            <span class="chip chip-stage">Stage de {anneeLabel(d.annee)}</span>
+            <span class="chip" set:html={ph(d.secteur)} />
+            {d.aCompleter && <span class="chip chip-todo">À compléter</span>}
+          </div>
+          <h1 set:html={ph(d.entreprise)} />
+          <p class="lead" set:html={ph(d.resume)} />
+          <dl class="facts">
+            <div><dt><Icon name="calendar" size={16} /> Dates</dt><dd set:html={ph(d.dates)} /></div>
+            <div><dt><Icon name="clock" size={16} /> Durée</dt><dd set:html={ph(d.duree)} /></div>
+            <div><dt><Icon name="mapPin" size={16} /> Lieu</dt><dd set:html={ph(d.lieu)} /></div>
+            {d.tuteur && <div><dt><Icon name="user" size={16} /> Tuteur</dt><dd set:html={ph(d.tuteur)} /></div>}
+          </dl>
+          {
+            d.siteWeb && (
+              <a class="btn btn-ghost site" href={d.siteWeb} rel="noopener">
+                Site de l'entreprise <Icon name="arrowUpRight" size={16} />
+              </a>
+            )
+          }
+        </div>
+        <div class="reveal reveal-2">
+          <Cover
+            src={d.couverture}
+            alt={d.couvertureAlt}
+            title={d.entreprise}
+            label={`stage · ${stage.id}`}
+            technologies={d.technologies}
+            variant="hero"
+            tone="stage"
+            eager
+          />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container body">
+    <div class="cols">
+      <div class="prose">
+        <Content />
+      </div>
+      <aside class="side">
+        {
+          d.missions.length > 0 && (
+            <div class="box">
+              <h2 class="box-title">
+                <Icon name="target" size={18} /> Missions réalisées
+              </h2>
+              <ol class="missions">
+                {d.missions.map((m) => (
+                  <li set:html={ph(m)} />
+                ))}
+              </ol>
+            </div>
+          )
+        }
+        {
+          d.problematiques.length > 0 && (
+            <div class="box">
+              <h2 class="box-title">
+                <Icon name="flag" size={18} /> Problématiques
+              </h2>
+              <ul class="probs">
+                {d.problematiques.map((m) => (
+                  <li set:html={ph(m)} />
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </aside>
+    </div>
+
+    {
+      realisations.length > 0 && (
+        <section class="block">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow" style="color: var(--stage)">Réalisations concrètes</p>
+              <h2>Projets réalisés pendant le stage</h2>
+            </div>
+            <p>Chaque réalisation est détaillée sur sa propre page : contexte, objectifs, étapes, difficultés et résultat.</p>
+          </div>
+          <div class="grid grid-2">
+            {realisations.map((p) => (
+              <ProjectCard projet={p} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      d.technologies.length > 0 && (
+        <section class="block">
+          <h2 class="block-title">Technologies utilisées</h2>
+          <div class="techs">
+            {d.technologies.map((t) => (
+              <TechBadge name={t} size="md" />
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      competences.length > 0 && (
+        <section class="block">
+          <h2 class="block-title">Compétences développées</h2>
+          <ul class="comps">
+            {competences.map(([code, projets]) => (
+              <li class={`b${COMPETENCES[code].bloc}`}>
+                <span class="code">{code}</span>
+                <div>
+                  <strong>{COMPETENCES[code].label}</strong>
+                  <span class="via">
+                    via <span set:html={projets.map((t) => ph(t)).join(' · ')} />
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      d.galerie.length > 0 && (
+        <section class="block">
+          <h2 class="block-title">Captures et illustrations</h2>
+          <Gallery items={d.galerie} group={`stage-${stage.id}`} />
+        </section>
+      )
+    }
+
+    {
+      d.bilan && (
+        <section class="block">
+          <h2 class="block-title">Bilan du stage</h2>
+          <div class="bilan">
+            <Icon name="sparkles" size={22} />
+            <p set:html={ph(d.bilan)} />
+          </div>
+        </section>
+      )
+    }
+
+    <div class="back no-print">
+      <a href={url('/stages/')} class="btn btn-ghost"><Icon name="arrowLeft" size={16} /> Tous les stages</a>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .s-hero {
+    padding: 2rem 0 3rem;
+    background:
+      radial-gradient(1000px 360px at 85% -10%, rgba(15, 118, 110, 0.1), transparent 70%),
+      linear-gradient(to bottom, #fff, var(--bg));
+    border-bottom: 1px solid var(--line);
+  }
+  .crumbs {
+    display: flex;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--faint);
+    margin-bottom: 2rem;
+  }
+  .crumbs a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1.1rem;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.9rem 1.5rem;
+    margin: 1.8rem 0 0;
+    padding: 1.2rem 1.3rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .facts dt {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font: 500 0.74rem/1 var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--faint);
+    margin-bottom: 0.4rem;
+  }
+  .facts dd {
+    margin: 0;
+    font-weight: 600;
+    color: var(--ink);
+    font-size: 0.95rem;
+  }
+  .site {
+    margin-top: 1.25rem;
+  }
+  .body {
+    padding-top: 3.5rem;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+  .side {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .box {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.3rem 1.4rem;
+  }
+  .box-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.05rem;
+    margin-bottom: 0.9rem;
+  }
+  .box-title :global(svg) {
+    color: var(--stage);
+  }
+  .missions,
+  .probs {
+    margin: 0;
+    padding-left: 1.2rem;
+    font-size: 0.94rem;
+  }
+  .missions li,
+  .probs li {
+    margin-bottom: 0.55rem;
+  }
+  .missions li::marker {
+    color: var(--stage);
+    font: 600 0.85em var(--mono);
+  }
+  .probs li::marker {
+    color: var(--stage);
+  }
+  .block {
+    margin-top: 4rem;
+  }
+  .block-title {
+    font-size: 1.45rem;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+  .block-title::before {
+    content: '';
+    width: 6px;
+    height: 1.1em;
+    border-radius: 3px;
+    background: var(--stage);
+  }
+  .techs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .comps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+    gap: 0.8rem;
+  }
+  .comps li {
+    display: flex;
+    gap: 0.8rem;
+    align-items: flex-start;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 0.9rem 1.1rem;
+  }
+  .comps strong {
+    display: block;
+    color: var(--ink);
+    font-size: 0.95rem;
+    line-height: 1.35;
+  }
+  .via {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--faint);
+    margin-top: 0.2rem;
+  }
+  .code {
+    flex: none;
+    font: 700 0.78rem/1 var(--mono);
+    padding: 0.32rem 0.5rem;
+    border-radius: 7px;
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-line);
+  }
+  .b1 .code {
+    color: var(--stage);
+    background: var(--stage-soft);
+    border-color: #b5e0da;
+  }
+  .bilan {
+    display: flex;
+    gap: 1rem;
+    padding: 1.4rem 1.5rem;
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, var(--stage-soft), #f0fdf4);
+    border: 1px solid #b5e0da;
+    color: var(--ink);
+  }
+  .bilan :global(svg) {
+    flex: none;
+    color: var(--stage);
+  }
+  .bilan p {
+    margin: 0;
+  }
+  .prose :global(h2::before) {
+    background: var(--stage);
+  }
+  .back {
+    margin-top: 3.5rem;
+  }
+  @media (max-width: 980px) {
+    .hero-grid,
+    .cols {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
