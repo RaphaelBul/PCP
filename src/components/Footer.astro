@@ -3,7 +3,7 @@ import Icon from './Icon.astro';
 import { profil } from '../data/profil';
 import { url, ph } from '../lib/utils';
 const year = new Date().getFullYear();
-const { email, github, gitlab, linkedin } = profil.contact;
+const { email, github, linkedin } = profil.contact;
 ---
 
 <footer class="site-footer">
@@ -11,7 +11,7 @@ const { email, github, gitlab, linkedin } = profil.contact;
     <div class="about">
       <p class="name">{profil.prenom} {profil.nom}</p>
       <p class="muted">
-        Portfolio de compétences réalisé dans le cadre du BTS SIO, option SLAM — <span set:html={ph(profil.etablissement)} />.
+        Portefeuille de compétences — BTS SIO option SLAM, session {profil.session} — <span set:html={ph(profil.etablissement)} />.
       </p>
     </div>
 
@@ -34,13 +34,6 @@ const { email, github, gitlab, linkedin } = profil.contact;
         github && (
           <a href={github} aria-label="GitHub" rel="noopener">
             <Icon name="github" />
-          </a>
-        )
-      }
-      {
-        gitlab && (
-          <a href={gitlab} aria-label="GitLab" rel="noopener">
-            <Icon name="gitlab" />
           </a>
         )
       }

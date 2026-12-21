@@ -2,8 +2,12 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from './PageHero.astro';
 import ProjectCard from './ProjectCard.astro';
+import TechIcon from './TechIcon.astro';
 import Icon from './Icon.astro';
-import { getProjets, getStages, url, ph } from '../lib/utils';
+import { COMPETENCES, COMPETENCE_CODES } from '../data/competences';
+import { getTech } from '../data/technologies';
+import { profil } from '../data/profil';
+import { getProjets, url, ph } from '../lib/utils';
 
 interface Props {
   annee: 1 | 2;
@@ -12,41 +16,33 @@ const { annee } = Astro.props;
 const nom = annee === 1 ? 'Première année' : 'Deuxième année';
 const code = annee === 1 ? 'SIO1' : 'SIO2';
 
-const formation = await getProjets((p) => p.data.annee === annee && p.data.cadre === 'formation');
-const missions = await getProjets((p) => p.data.annee === annee && p.data.cadre === 'stage');
-const stages = (await getStages()).filter((s) => s.data.annee === annee);
-const techCount = new Set([...formation, ...missions].flatMap((p) => p.data.technologies)).size;
-const compCount = new Set([...formation, ...missions].flatMap((p) => p.data.competences.map((c) => c.code))).size;
+// Uniquement les réalisations en formation : les stages ont leur propre page.
+const projets = await getProjets((p) => p.data.annee === annee && p.data.cadre === 'formation');
 
-const lead =
-  annee === 1
-    ? 'Les projets réalisés pendant ma première année de BTS SIO : premiers développements, ateliers de professionnalisation et travaux pratiques.'
-    : 'Les projets réalisés pendant ma deuxième année de BTS SIO, en spécialité SLAM : des réalisations plus complètes et plus proches des besoins réels des organisations.';
+// Résumé des technologies : nombre de réalisations qui utilisent chacune
+const techs = [...new Set(projets.flatMap((p) => p.data.technologies))]
+  .map((t) => ({ name: t, projets: projets.filter((p) => p.data.technologies.includes(t)) }))
+  .sort((a, b) => b.projets.length - a.projets.length || a.name.localeCompare(b.name));
+const comps = COMPETENCE_CODES.filter((c) => projets.some((p) => p.data.competences.some((x) => x.code === c)));
+
+const lead = `Réalisations effectuées en cours de formation pendant la ${nom.toLowerCase()} du BTS SIO (${profil.annees[annee]}).`;
 ---
 
-<BaseLayout title={`${nom} — projets`} description={lead}>
-  <PageHero eyebrow={`BTS SIO · ${code}`} title={`Projets de ${nom.toLowerCase()}`} lead={lead}>
+<BaseLayout title={`${nom} — réalisations`} description={lead}>
+  <PageHero eyebrow={`BTS SIO · ${code}`} title={`Réalisations de ${nom.toLowerCase()}`} lead={lead}>
     <dl class="stats reveal reveal-3">
-      <div><dt>Projets de formation</dt><dd>{formation.length}</dd></div>
-      <div><dt>Missions de stage</dt><dd>{missions.length}</dd></div>
-      <div><dt>Technologies</dt><dd>{techCount}</dd></div>
-      <div><dt>Compétences couvertes</dt><dd>{compCount}<span>/9</span></dd></div>
+      <div><dt>Réalisations</dt><dd>{projets.length}</dd></div>
+      <div><dt>Technologies</dt><dd>{techs.length}</dd></div>
+      <div><dt>Compétences mobilisées</dt><dd>{comps.length}<span>/{COMPETENCE_CODES.length}</span></dd></div>
     </dl>
   </PageHero>
 
   <section class="section">
     <div class="container">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">En formation</p>
-          <h2>Projets de formation</h2>
-        </div>
-        <p>Cliquez sur un projet pour découvrir son contexte, ses objectifs, sa réalisation et son résultat.</p>
-      </div>
       {
-        formation.length > 0 ? (
+        projets.length > 0 ? (
           <div class="grid grid-3">
-            {formation.map((p) => (
+            {projets.map((p) => (
               <ProjectCard projet={p} />
             ))}
           </div>
@@ -54,7 +50,7 @@ const lead =
           <div class="empty">
             <Icon name="layers" size={22} />
             <p>
-              <mark class="ph">[Aucun projet pour le moment]</mark> — ajoutez un dossier dans
+              <mark class="ph">[Aucune réalisation pour le moment]</mark> — ajoutez un dossier dans
               <code>src/content/projets/</code> avec <code>annee: {annee}</code>.
             </p>
           </div>
@@ -64,33 +60,40 @@ const lead =
   </section>
 
   {
-    (missions.length > 0 || stages.length > 0) && (
+    techs.length > 0 && (
       <section class="section">
-        <div class="container">
-          <div class="section-head">
-            <div>
-              <p class="eyebrow" style="color: var(--stage)">
-                En entreprise
-              </p>
-              <h2>Réalisations en stage</h2>
-            </div>
-            {stages.map((s) => (
-              <a class="btn btn-ghost" href={url(`/stages/${s.id}/`)}>
-                <Icon name="briefcase" size={17} />
-                <span>
-                  Stage chez <span set:html={ph(s.data.entreprise)} />
-                </span>
-                <Icon name="arrowRight" size={16} />
-              </a>
-            ))}
-          </div>
-          {missions.length > 0 && (
-            <div class="grid grid-3">
-              {missions.map((p) => (
-                <ProjectCard projet={p} />
+        <div class="container summary">
+          <div class="box">
+            <h2 class="box-title">Technologies utilisées</h2>
+            <ul class="techs">
+              {techs.map((t) => (
+                <li title={t.projets.map((p) => p.data.titre.replace(/[\[\]]/g, '')).join(' · ')}>
+                  <TechIcon name={t.name} size={20} />
+                  <span class="t-name" set:html={ph(t.name)} />
+                  <span class="t-count">{t.projets.length}</span>
+                  <span class="t-cat">{getTech(t.name).categorie}</span>
+                </li>
               ))}
-            </div>
-          )}
+            </ul>
+          </div>
+          <div class="box">
+            <h2 class="box-title">Compétences mobilisées</h2>
+            <ul class="comps">
+              {comps.map((c) => {
+                const n = projets.filter((p) => p.data.competences.some((x) => x.code === c)).length;
+                return (
+                  <li class={`b${COMPETENCES[c].bloc}`}>
+                    <span class="code">{c}</span>
+                    <span class="c-label">{COMPETENCES[c].label}</span>
+                    <span class="t-count">{n}</span>
+                  </li>
+                );
+              })}
+            </ul>
+            <a class="more" href={`${url('/')}#synthese`}>
+              Voir le tableau de synthèse <Icon name="arrowRight" size={15} />
+            </a>
+          </div>
         </div>
       </section>
     )
@@ -137,5 +140,103 @@ const lead =
   }
   .empty p {
     margin: 0;
+  }
+  .summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .box {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.4rem 1.5rem;
+  }
+  .box-title {
+    font-size: 1.15rem;
+    margin-bottom: 1rem;
+  }
+  .techs,
+  .comps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.15rem;
+  }
+  .techs li,
+  .comps li {
+    display: grid;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.5rem 0.4rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.93rem;
+  }
+  .techs li:last-child,
+  .comps li:last-child {
+    border-bottom: 0;
+  }
+  .techs li {
+    grid-template-columns: 20px 1fr auto auto;
+  }
+  .comps li {
+    grid-template-columns: auto 1fr auto;
+  }
+  .t-name {
+    color: var(--ink);
+    font-weight: 550;
+  }
+  .t-cat {
+    order: 3;
+    font: 500 0.72rem/1 var(--mono);
+    color: var(--faint);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .t-count {
+    order: 4;
+    display: inline-grid;
+    place-items: center;
+    min-width: 26px;
+    height: 22px;
+    padding: 0 0.4rem;
+    border-radius: 999px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    font: 600 0.75rem/1 var(--mono);
+    color: var(--muted);
+  }
+  .code {
+    font: 700 0.76rem/1 var(--mono);
+    padding: 0.3rem 0.45rem;
+    border-radius: 6px;
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-line);
+  }
+  .b1 .code {
+    color: var(--stage);
+    background: var(--stage-soft);
+    border-color: #b5e0da;
+  }
+  .c-label {
+    color: var(--ink);
+    line-height: 1.35;
+  }
+  .more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 1rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  @media (max-width: 860px) {
+    .summary {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

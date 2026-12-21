@@ -2,8 +2,8 @@
 
 Site statique de présentation de mes projets de BTS SIO (option SLAM), construit avec [Astro](https://astro.build) et déployé sur **GitHub Pages** : https://raphaelbul.github.io/PCP/
 
-- **Présentation** : profil, parcours, BTS SIO / SLAM, compétences techniques, tableau de synthèse du référentiel, objectifs.
-- **Première année / Deuxième année** : projets sous forme de cartes, chacun avec sa page détaillée.
+- **Présentation** : accès aux réalisations, parcours de professionnalisation (formation + stages) et tableau de synthèse des compétences, avec téléchargement du tableau officiel (.xlsx).
+- **Première année / Deuxième année** : réalisations en cours de formation, chacune avec sa page détaillée, et le résumé des technologies et compétences de l'année.
 - **Stages** : une page par stage (entreprise, contexte, missions, problématiques, réalisations, compétences).
 
 ## Démarrer
@@ -21,11 +21,11 @@ Node.js 22 ou plus est nécessaire.
 
 | Je veux…                                   | Fichier                                         |
 | ------------------------------------------ | ----------------------------------------------- |
-| Changer mes infos perso, parcours, objectifs | `src/data/profil.ts`                          |
+| Changer nom, établissement, session, années | `src/data/profil.ts`                          |
+| Publier le tableau de synthèse officiel    | `static/documents/tableau-de-synthese.xlsx`     |
 | Ajouter / modifier un projet               | `src/content/projets/<projet>/index.md`         |
 | Ajouter / modifier un stage                | `src/content/stages/<stage>/index.md`           |
 | Ajouter le logo d'une technologie          | `src/data/technologies.ts`                      |
-| Mettre ma photo                            | `static/images/photo.jpg` + `photo` dans `profil.ts` |
 | Changer les couleurs / la typographie      | `src/styles/global.css` (variables en haut)     |
 
 ### Les placeholders
@@ -84,6 +84,10 @@ brouillon: false            # true = masqué du site
 Tous les champs facultatifs (couverture, galerie, compétences, liens, bilan…) peuvent être retirés : la section correspondante disparaît simplement de la page. Les sections du texte (`## …`) sont libres et alimentent automatiquement le sommaire.
 
 Les codes de compétences possibles sont `B1.1` à `B1.6` et `B2.1` à `B2.3` (voir `src/data/competences.ts`). Le **tableau de synthèse** de la page d'accueil se met à jour tout seul.
+
+## Tableau de synthèse officiel
+
+Le tableau de la page d'accueil est généré automatiquement à partir des projets (il sert de support visuel à l'oral). Le **tableau officiel** (modèle .xlsx de la circulaire nationale, à apporter à l'épreuve E5) se publie à part : déposez-le, rempli, dans `static/documents/tableau-de-synthese.xlsx`. Le bouton « Tableau de synthèse officiel (.xlsx) » s'active automatiquement au prochain déploiement.
 
 ## Ajouter un stage
 

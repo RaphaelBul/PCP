@@ -1,0 +1,44 @@
+---
+/**
+ * Bouton de téléchargement du tableau de synthèse officiel (.xlsx).
+ * Actif uniquement si le fichier existe dans static/ (voir profil.tableauSynthese).
+ */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import Icon from './Icon.astro';
+import { profil } from '../data/profil';
+import { url } from '../lib/utils';
+
+interface Props {
+  variant?: 'primary' | 'ghost';
+}
+const { variant = 'primary' } = Astro.props;
+const fichier = profil.tableauSynthese;
+const present = existsSync(join(process.cwd(), 'static', fichier));
+---
+
+{
+  present ? (
+    <a class:list={['btn', variant === 'primary' ? 'btn-primary' : 'btn-ghost']} href={url(`/${fichier}`)} download>
+      <Icon name="download" size={17} />
+      Tableau de synthèse officiel (.xlsx)
+    </a>
+  ) : (
+    <span class="btn btn-ghost disabled" title={`Déposez le fichier dans static/${fichier}`}>
+      <Icon name="download" size={17} />
+      Tableau de synthèse (.xlsx)
+      <mark class="ph">[fichier à ajouter]</mark>
+    </span>
+  )
+}
+
+<style>
+  .disabled {
+    cursor: not-allowed;
+    color: var(--muted);
+    border-style: dashed;
+  }
+  .disabled mark {
+    font-size: 0.8rem;
+  }
+</style>
