@@ -151,5 +151,3 @@ Le code suit l'architecture demandée, en trois fichiers par page :
 La page **Projets** est complète. Elle permet de charger les projets triés par date, de changer leur visibilité, de les supprimer ou de les restaurer, sur un ou plusieurs projets à la fois, avec pagination. La page **Utilisateurs**, réalisée par Noa, permet de bloquer ou débloquer des comptes et de modifier leur limite de projets.
 
 ![Page Projets réalisée](./images/page-projets.png "La page Projets : chargement, visibilité, suppression et restauration par lots.")
-
-[État des pages Groupes et Paramètres et de la merge request de pagination — à confirmer]

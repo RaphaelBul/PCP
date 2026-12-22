@@ -5,8 +5,8 @@ annee: 1
 cadre: formation
 type: En binôme — avec Romain Chatellier
 categorie: Script / outil
-date: 2nd semestre de 1re année
-periode: "[du JJ/MM/26 au JJ/MM/26]"
+date: Janvier – février 2026
+periode: "du 15/01/26 au 03/02/26"
 ordre: 1
 logos:
   - Odoo
@@ -15,25 +15,54 @@ technologies:
   - Python
   - CSV
   - JSON
-  - Batch / PowerShell
   - Visual Studio Code
   - Odoo
 pointsCles:
   - Aucune donnée réelle utilisée (RGPD)
   - Partie développement du binôme (Romain Chatellier sur la partie réseau)
-  - Livré avec un script de déploiement et une documentation utilisateur
+  - Deux anomalies trouvées et corrigées, documentées pas à pas
 competences:
+  - code: B1.2
+    detail: Prise en charge d'une demande d'évolution (méthodes manquantes pour les sociétés) et correction d'une anomalie dans la génération des numéros de téléphone.
   - code: B1.4
-    detail: Travail à partir d'un cahier des charges et découpage du besoin en tâches (complétion de classe, correction, orchestration, déploiement), puis livraison avec une documentation.
+    detail: Travail à partir du sujet de mission de M. Coignat, découpé en trois parties (particuliers, sociétés, déploiement), avec répartition des tâches dans le binôme.
   - code: B1.5
-    detail: "[À valider] Mise à disposition de l'outil : un script de déploiement installe Python si besoin, et une documentation accompagne les enseignants qui l'utilisent."
+    detail: "[À valider] Mise à disposition d'un script unique qui guide l'enseignant et d'une documentation qui retrace le fonctionnement de l'outil."
   - code: B2.1
-    detail: Développement des méthodes de génération (raison sociale, SIRET, TVA intracommunautaire) et d'un script d'orchestration interactif.
+    detail: Développement des méthodes gen_raison_sociale, gen_siret et gen_numtva, et d'un script d'orchestration interactif.
   - code: B2.2
-    detail: Correction d'une anomalie dans la génération des numéros de téléphone fixes et mobiles.
+    detail: Correction de l'anomalie de gen_tel_fixe et gen_tel_mobile, et du problème d'exécution à l'import des modules.
   - code: B2.3
     detail: Production de jeux de données fictifs structurés et export au format CSV importable dans Odoo.
 galerie:
+  - src: ./images/cahier-des-charges.png
+    titre: Cahier des charges
+    legende: Sujet de la mission 1 — contexte, besoins et productions attendues.
+    type: Document
+  - src: ./images/gentelfixe.png
+    titre: Méthode gen_tel_fixe
+    legende: Numéro fixe commençant par 01 à 05.
+    type: Code
+  - src: ./images/gentelmobile.png
+    titre: Méthode gen_tel_mobile
+    legende: Numéro mobile commençant par 06 ou 07.
+    type: Code
+  - src: ./images/documentation-anomalie-telephone.png
+    titre: Documentation personnelle — anomalie des téléphones
+    legende: Analyse de l'anomalie et correction avec random.randint(0, 9).
+    type: Document
+  - src: ./images/copilot-raisons-sociales.png
+    titre: Fichier des raisons sociales
+    legende: Plus de 300 raisons sociales fictives, générées avec Copilot.
+    type: Données
+  - src: ./images/donnesociete.png
+    titre: Méthodes de génération des sociétés
+    legende: Raison sociale, SIRET et TVA intracommunautaire construite à partir du SIRET.
+    type: Code
+  - src: ./images/documentation-import-main.png
+    titre: Documentation personnelle — exécution à l'import
+    legende: Les instructions encapsulées dans if __name__ == "__main__".
+    type: Document
   - src: ./images/genereclientodootest.png
     titre: Menu de génération des clients
     legende: Le script demande le type de clients, leur nombre et le fichier de sortie.
@@ -46,92 +75,73 @@ galerie:
     titre: CSV des clients sociétés
     legende: Raison sociale, adresse, secteur, numéro de TVA et SIRET.
     type: Résultat
-  - src: ./images/donnesociete.png
-    titre: Méthodes de génération des sociétés
-    legende: Raison sociale, SIRET et TVA intracommunautaire construite à partir du SIRET.
-    type: Code
-  - src: ./images/gentelfixe.png
-    titre: Méthode gen_tel_fixe
-    legende: Numéro fixe commençant par 01 à 05.
-    type: Code
-  - src: ./images/gentelmobile.png
-    titre: Méthode gen_tel_mobile
-    legende: Numéro mobile commençant par 06 ou 07.
-    type: Code
-  - titre: Cahier des charges
-    legende: "[Capture du cahier des charges de l'AP2-1]"
-    type: Document
-  - titre: Documentation personnelle
-    legende: "[Capture de la documentation utilisateur du générateur]"
-    type: Document
-  - titre: Cahier de tests
-    legende: "[Capture du cahier de tests]"
-    type: Document
-bilan: "[Bilan personnel — par exemple : manipulation de classes Python, génération de données réalistes, importance de documenter et de faciliter le déploiement d'un outil pour ses utilisateurs.]"
+bilan: "[Bilan personnel — par exemple : lire et corriger du code existant, structurer un script Python en modules réutilisables, documenter sa démarche au fil du travail.]"
 ---
 
 ## Contexte
 
-Le lycée utilise le **PGI Odoo** dans les cours des sections **STMG** et des **BTS tertiaires**. Pour que les élèves puissent s'exercer, les enseignants ont besoin de bases clients réalistes. Utiliser de vraies données personnelles est exclu par le **RGPD**. Il fallait donc un outil qui produise à la demande des clients **entièrement fictifs** mais crédibles, directement importables dans Odoo.
+Le lycée utilise le **PGI Odoo** dans les cours des sections **STMG** et des **BTS tertiaires**. Les enseignants ont besoin de bases clients pour faire travailler les élèves, sans les saisir une par une. Utiliser de vraies données personnelles est exclu par le **RGPD**.
 
-> [!IMAGE] Cahier des charges
-> Capture du cahier des charges de l'AP2-1.
+**M. Coignat**, référent académique Odoo, a donc demandé un générateur de clients **entièrement fictifs** mais crédibles, au format **CSV** importable dans Odoo. Le sujet découpe la mission en trois parties : clients particuliers, clients sociétés, puis déploiement et documentation.
 
-Cet atelier de professionnalisation (AP2-1) a été réalisé en binôme avec **Romain Chatellier** (option SISR), qui gérait la partie réseau. Je me suis chargé de la **partie développement**.
+![Cahier des charges de l'AP2-1](./images/cahier-des-charges.png "Le sujet de la mission : besoins, ressources fournies et productions attendues.")
 
-## Objectifs
-
-- Générer des **clients particuliers** : civilité, nom, prénom, e-mail, téléphones, adresse.
-- Générer des **clients sociétés** : raison sociale, adresse, secteur d'activité, **SIRET**, **TVA intracommunautaire**.
-- Exporter le résultat au format **CSV**, compatible avec l'import d'Odoo.
-- Rendre l'outil utilisable par un enseignant non technicien.
+Cet atelier de professionnalisation a été réalisé en binôme avec **Romain Chatellier** (option SISR), qui gérait la partie réseau. Je me suis chargé de la **partie développement**, en partant d'une classe Python fournie, `GenerateurDonneesPerso`.
 
 ## Réalisation
 
-### 1. Un menu simple pour l'utilisateur
+### 1. Les clients particuliers
 
-J'ai écrit un **script d'orchestration** qui pose trois questions : quel type de clients créer, combien, et où enregistrer le fichier. Il appelle ensuite la bonne classe de génération.
+J'ai d'abord écrit `genere_clients_particuliers_odoo_csv.py`. Pour chaque client, le script remplit un dictionnaire dont les clés reprennent l'en-tête du fichier d'exemple : civilité, nom, prénom, e-mail, téléphones, adresse. L'utilisateur choisit le nombre de clients, puis le script les écrit dans un fichier CSV avec `csv.DictWriter` (une ligne d'en-tête, puis un client par ligne).
 
-![Menu du générateur dans le terminal](./images/genereclientodootest.png "Le script guide l'utilisateur en trois questions.")
+En observant les clients générés, j'ai remarqué que les numéros de téléphone n'avaient rien d'aléatoire.
 
-### 2. Les données des sociétés
-
-J'ai complété la classe `GenerateurDonneesPerso` avec les méthodes propres aux sociétés. La raison sociale est tirée d'une liste. Le SIRET est une suite de 14 chiffres. Le **numéro de TVA** est construit à partir du SIRET : `FR`, une clé à deux chiffres, puis les 9 premiers chiffres du SIRET. Les deux numéros restent ainsi cohérents.
-
-![Méthodes de génération des sociétés](./images/donnesociete.png "Raison sociale, SIRET et TVA intracommunautaire construite à partir du SIRET.")
-
-### 3. Les numéros de téléphone
-
-> [!PROBLEME] Une anomalie dans la génération des numéros de téléphone
-> Le code fourni au départ générait mal les numéros de téléphone. [Préciser le symptôme observé : préfixe, longueur…]
+> [!PROBLEME] Des numéros de téléphone tous identiques
+> Dans `gen_tel_fixe` et `gen_tel_mobile`, la boucle ajoutait `str(i)` au numéro. Or `i` est le compteur de la boucle : il vaut 0, 1, 2, 3… Chaque numéro se terminait donc par la même suite de chiffres, seul l'indicatif changeait.
 
 > [!SOLUTION]
-> J'ai repris les deux méthodes pour respecter le format français. `gen_tel_fixe` impose un indicatif de **01 à 05**, et `gen_tel_mobile` un indicatif **06 ou 07**. Les chiffres suivants sont ensuite tirés au hasard jusqu'à la longueur demandée.
+> J'ai remplacé `str(i)` par `str(random.randint(0, 9))` : chaque chiffre est maintenant tiré au hasard. Les indicatifs restent conformes au format français, **01 à 05** pour un fixe et **06 ou 07** pour un mobile.
 
-![Méthode gen_tel_fixe](./images/gentelfixe.png "Le préfixe est tiré entre 1 et 5, puis complété jusqu'à 10 chiffres.")
+![Méthode gen_tel_fixe](./images/gentelfixe.png "Version corrigée : le préfixe est tiré entre 1 et 5, puis complété jusqu'à 10 chiffres.")
 
 ![Méthode gen_tel_mobile](./images/gentelmobile.png "Même logique pour les mobiles, avec un préfixe 06 ou 07.")
 
-### 4. Déployer l'outil sur les postes
+J'ai consigné cette analyse dans ma documentation, au fur et à mesure du travail.
 
-> [!PROBLEME] Python n'est pas installé sur tous les postes
-> Les enseignants qui utilisent l'outil n'ont pas forcément Python sur leur ordinateur, et ne savent pas l'installer.
+![Documentation de l'anomalie des téléphones](./images/documentation-anomalie-telephone.png "Extrait de ma documentation : repérage de l'anomalie, puis correction.")
+
+### 2. Les clients sociétés
+
+La classe ne savait pas encore générer de sociétés. J'ai ajouté les méthodes manquantes :
+
+- `gen_raison_sociale` tire une raison sociale au hasard dans un fichier texte. Pour remplir ce fichier, j'ai fait générer **plus de 300 raisons sociales fictives** par Copilot ;
+- `gen_siret` produit un numéro de **14 chiffres** ;
+- `gen_numtva` construit le **numéro de TVA intracommunautaire** à partir du SIRET : `FR`, une clé à deux chiffres, puis les 9 premiers chiffres du SIRET. Les deux numéros restent ainsi cohérents.
+
+![Fichier des raisons sociales](./images/copilot-raisons-sociales.png "Le fichier texte dans lequel gen_raison_sociale pioche au hasard.")
+
+![Méthodes de génération des sociétés](./images/donnesociete.png "Raison sociale, SIRET et TVA intracommunautaire construite à partir du SIRET.")
+
+Le script `genere_clients_societes_odoo.py` reprend ensuite la logique des particuliers, avec l'en-tête propre aux sociétés.
+
+### 3. Un script unique pour l'enseignant
+
+Pour finir, j'ai écrit `genere_clients_odoo.py`, qui regroupe les deux générateurs. Il demande le type de clients, leur nombre et le fichier de sortie. Une boucle `while True` repose la question tant que l'utilisateur n'a pas répondu 1 (particuliers) ou 2 (sociétés).
+
+> [!PROBLEME] Les questions des autres scripts s'affichaient au lancement
+> Pour réutiliser mes fonctions, j'ai importé les deux scripts précédents. Mais un import exécute tout le fichier : leurs `input()` et leur écriture du CSV se lançaient avant même mon menu.
 
 > [!SOLUTION]
-> J'ai écrit un **script de déploiement (Batch / PowerShell)** qui vérifie la présence de l'interpréteur Python et l'installe automatiquement si besoin. Une **documentation utilisateur** explique ensuite comment lancer le générateur.
+> J'ai placé ces instructions dans un bloc `if __name__ == "__main__":`. Elles ne s'exécutent plus que si le fichier est lancé directement, pas lorsqu'il est importé. Seule la fonction de génération est réutilisée.
 
-> [!IMAGE] Documentation personnelle
-> Capture de la documentation utilisateur du générateur.
+![Documentation de l'exécution à l'import](./images/documentation-import-main.png "Extrait de ma documentation : le bloc __main__ ajouté dans les deux scripts.")
 
 ## Résultat final
 
-L'utilisateur lance le script, répond à trois questions et obtient un fichier CSV de clients fictifs, particuliers ou sociétés, directement importable dans Odoo.
+L'enseignant lance un seul script, répond à trois questions et obtient un fichier CSV de clients fictifs, particuliers ou sociétés, prêt à être importé dans Odoo.
 
-![CSV des clients particuliers](./images/particulier-ap2.png "Exemple de fichier généré : 4 clients particuliers.")
+![Menu du générateur dans le terminal](./images/genereclientodootest.png "Le script guide l'utilisateur en trois questions.")
 
-![CSV des clients sociétés](./images/scvsocieteexel.png "Exemple de fichier généré : 4 clients sociétés.")
+![CSV des clients particuliers](./images/particulier-ap2.png "Exemple de fichier généré : clients particuliers.")
 
-Le bon fonctionnement de l'outil a été vérifié à l'aide d'un cahier de tests.
-
-> [!IMAGE] Cahier de tests
-> Capture du cahier de tests et de ses résultats.
+![CSV des clients sociétés](./images/scvsocieteexel.png "Exemple de fichier généré : clients sociétés.")

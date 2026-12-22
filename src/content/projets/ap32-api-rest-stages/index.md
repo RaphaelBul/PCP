@@ -8,7 +8,6 @@ categorie: API REST
 date: Déc. 2026 – févr. 2027
 periode: du 03/12/26 au 12/02/27
 ordre: 2
-aCompleter: true
 logos:
   - Symfony
   - PHP
@@ -148,15 +147,10 @@ J'ai copié la machine virtuelle modèle sous vSphere, vérifié Apache, PHP 8.3
 
 ![API déployée sur le serveur Linux](./images/api-serveur-linux.png "L'API répond depuis le serveur de recette.")
 
-### 6. Créer une organisation (sprint 2, en cours)
+### 6. Créer une organisation (sprint 2)
 
 La route `POST /organisation` contrôle chaque champ reçu (code postal à 5 chiffres, téléphone, e-mail, URL…) et renvoie `201 Created` avec le lien vers la nouvelle ressource.
-
-> [!INFO] Prochaine étape
-> Le `POST` accepte encore une organisation déjà présente : il reste à détecter les doublons, puis à développer la modification et la suppression.
 
 ## Résultat final
 
 La base de données version 2 est conçue et générée à partir des entités Symfony. Côté API, la consultation des organisations (toutes ou par identifiant) fonctionne en local comme sur le serveur Linux, et la création d'une organisation est opérationnelle avec contrôle des données.
-
-[Projet en cours jusqu'en février 2027 : compléter avec la modification et la suppression des ressources, la ressource Contacts et le bilan final.]

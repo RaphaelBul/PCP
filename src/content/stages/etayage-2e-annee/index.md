@@ -5,7 +5,7 @@ annee: 2
 secteur: Services numériques — hébergement et cloud
 lieu: Rennes
 dates: 21 – 24 déc. 2026 et 4 janv. – 5 févr. 2027
-duree: 6 semaines (4 jours + 5 semaines)
+duree: 6 semaines
 tuteur: Aurélien Lemaire
 ordre: 2
 aCompleter: true
